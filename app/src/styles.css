@@ -1,0 +1,34 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1c2430;
+  background: #f6f8fa;
+  line-height: 1.45;
+}
+body { margin: 0; }
+.app { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+.patient-banner { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.patient-banner h1 { margin: 0 0 0.5rem; font-size: 1.4rem; }
+.patient-banner dl { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
+.patient-banner dl div { display: flex; gap: 0.35rem; }
+.patient-banner dt { color: #57606a; }
+.patient-banner dd { margin: 0; font-weight: 600; }
+table.labs { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; }
+table.labs caption { text-align: left; font-weight: 600; padding: 0 0 0.5rem; }
+table.labs th, table.labs td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #eaeef2; }
+table.labs td.value { font-variant-numeric: tabular-nums; font-weight: 600; }
+.error { color: #a40e26; background: #ffebe9; border: 1px solid #ffcecb; padding: 0.75rem; border-radius: 6px; }
+.loading, .empty, .source { color: #57606a; }
+.source { margin-top: 1rem; font-size: 0.85rem; }
+.launch fieldset { border: 1px solid #d0d7de; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
+.launch .server { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.4rem 0; }
+.launch .patient { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; max-width: 24rem; }
+.launch button { font: inherit; padding: 0.5rem 1.25rem; border-radius: 6px; border: 1px solid #1f6feb; background: #1f6feb; color: #fff; cursor: pointer; }
+.launch button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  :root { color: #e6edf3; background: #0d1117; }
+  .patient-banner, table.labs { background: #161b22; border-color: #30363d; }
+  table.labs th, table.labs td { border-color: #21262d; }
+  .patient-banner dt, .loading, .empty, .source { color: #8b949e; }
+  .error { color: #ffa198; background: #3c1618; border-color: #6e2b2f; }
+}

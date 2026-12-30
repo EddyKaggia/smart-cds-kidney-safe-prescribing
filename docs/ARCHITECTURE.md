@@ -25,7 +25,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph Repo["Monorepo (pnpm workspaces)"]
+    subgraph Repo["Monorepo (npm workspaces)"]
         RULES["rules/<br/>pure TS: staging, drug rules, ValueSets"]
         APP["app/<br/>React SMART app"]
         CDS["cds-service/<br/>Fastify CDS Hooks"]

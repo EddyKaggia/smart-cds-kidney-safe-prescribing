@@ -1,0 +1,51 @@
+/// <reference types="vitest/config" />
+import { resolve } from "node:path";
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+
+/**
+ * Content-Security-Policy for the built app: scripts only from the app itself, FHIR and
+ * authorisation servers over HTTPS (plus the local development server). Added at build time
+ * only, because Vite's development server needs an inline script. Hosting should also send it
+ * as a header, with frame-ancestors for EHRs that embed the app (meta tags cannot set that).
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "connect-src 'self' https: http://localhost:8080",
+  "img-src 'self' data:",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: "content-security-policy",
+    apply: "build",
+    transformIndexHtml: () => [
+      { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" },
+    ],
+  };
+}
+
+// Two pages, as SMART App Launch expects: the launch URL the EHR opens (launch.html, served at
+// /launch) and the redirect URL it returns to after authorisation (index.html).
+// base "./" so the built app works from any path, e.g. GitHub Pages.
+export default defineConfig({
+  base: "./",
+  plugins: [react(), contentSecurityPolicy()],
+  build: {
+    rollupOptions: {
+      input: {
+        index: resolve(import.meta.dirname, "index.html"),
+        launch: resolve(import.meta.dirname, "launch.html"),
+      },
+    },
+  },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./src/test-setup.ts"],
+  },
+});
