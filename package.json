@@ -4,6 +4,7 @@
   "description": "Kidney-safe prescribing: a SMART on FHIR app and a CDS Hooks service sharing one rules package",
   "license": "MIT",
   "workspaces": [
+    "rules",
     "app"
   ],
   "engines": {
