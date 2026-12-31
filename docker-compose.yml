@@ -1,5 +1,6 @@
 # Local development stack: a FHIR server with the curated kidney demo patients, a SMART
-# launcher that plays the EHR (sign-in, patient picker, launch), and the Kidney Dashboard.
+# launcher that plays the EHR (sign-in, patient picker, launch), the Kidney Dashboard and the
+# CDS Hooks service.
 # Ports differ from the HL7 v2 pipeline project's stack, so both can run at once.
 # All data is synthetic. Secrets here are local development defaults only.
 services:
@@ -44,3 +45,22 @@ services:
       - launcher
     ports:
       - "127.0.0.1:${APP_HOST_PORT:-5173}:80"
+
+  cds-service:
+    # CDS Hooks 2.0 service. Discovery: http://localhost:8091/cds-services
+    build:
+      context: .
+      dockerfile: cds-service/Dockerfile
+    environment:
+      CDS_PUBLIC_URL: http://localhost:${CDS_HOST_PORT:-8091}
+      CDS_APP_LAUNCH_URL: http://localhost:${APP_HOST_PORT:-5173}/launch
+      # Local development only: answer calls whose JWT is missing or does not verify (curl, and
+      # the public CDS Hooks Sandbox, whose signing keys cannot be fetched). A real deployment
+      # leaves this off and lists its EHRs in CDS_TRUSTED_ISSUERS (issuer → JWKS URL, as JSON).
+      CDS_ALLOW_UNAUTHENTICATED: "true"
+      # FHIR servers the service may call itself when the EHR sends no prefetch.
+      CDS_ALLOWED_FHIR_SERVERS: http://fhir:8080/fhir
+    depends_on:
+      - fhir
+    ports:
+      - "127.0.0.1:${CDS_HOST_PORT:-8091}:8091"
