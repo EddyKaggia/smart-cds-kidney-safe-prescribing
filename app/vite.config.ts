@@ -14,7 +14,7 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
-  "connect-src 'self' https: http://localhost:8080",
+  "connect-src 'self' https: http://localhost:8090 http://localhost:9090",
   "img-src 'self' data:",
   "base-uri 'self'",
   "form-action 'self'",

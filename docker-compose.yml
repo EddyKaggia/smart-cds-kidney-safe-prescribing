@@ -1,0 +1,46 @@
+# Local development stack: a FHIR server with the curated kidney demo patients, a SMART
+# launcher that plays the EHR (sign-in, patient picker, launch), and the Kidney Dashboard.
+# Ports differ from the HL7 v2 pipeline project's stack, so both can run at once.
+# All data is synthetic. Secrets here are local development defaults only.
+services:
+  fhir:
+    image: hapiproject/hapi:v9.0.0-1
+    environment:
+      hapi.fhir.fhir_version: R4
+    ports:
+      - "127.0.0.1:${FHIR_HOST_PORT:-8090}:8080"   # localhost only: no authentication
+
+  fhir-loader:
+    # Loads fhir-data/patients/ into the FHIR server, then exits.
+    image: curlimages/curl:8.17.0
+    depends_on:
+      - fhir
+    entrypoint: ["/bin/sh", "/fhir-data/load.sh"]
+    environment:
+      FHIR_BASE_URL: http://fhir:8080/fhir
+    volumes:
+      - ./fhir-data:/fhir-data:ro
+    restart: "no"
+
+  launcher:
+    # SMART App Launcher: simulates an EHR's authorisation server and launch, in front of the
+    # local FHIR server. EHR launch: http://localhost:9090, app launch URL http://localhost:5173/launch
+    image: smartonfhir/smart-launcher-2:latest
+    depends_on:
+      - fhir
+    environment:
+      FHIR_SERVER_R4: http://fhir:8080/fhir
+      FHIR_SERVER_R3: ""
+      FHIR_SERVER_R2: ""
+      SECRET: local-development-only
+    ports:
+      - "127.0.0.1:${LAUNCHER_HOST_PORT:-9090}:80"
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    depends_on:
+      - launcher
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-5173}:80"

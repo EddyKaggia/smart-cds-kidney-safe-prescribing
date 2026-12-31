@@ -1,0 +1,123 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:practitioner-kidney-dr-brooks",
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "kidney-dr-brooks",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "active": true,
+        "identifier": [
+          {
+            "system": "http://hl7.org/fhir/sid/us-npi",
+            "value": "9990000001"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Brooks",
+            "given": [
+              "Hannah"
+            ],
+            "prefix": [
+              "Dr."
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Practitioner/kidney-dr-brooks"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-kidney-dr-reyes",
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "kidney-dr-reyes",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "active": true,
+        "identifier": [
+          {
+            "system": "http://hl7.org/fhir/sid/us-npi",
+            "value": "9990000002"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Reyes",
+            "given": [
+              "Samuel"
+            ],
+            "prefix": [
+              "Dr."
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Practitioner/kidney-dr-reyes"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-kidney-dr-natarajan",
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "kidney-dr-natarajan",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "active": true,
+        "identifier": [
+          {
+            "system": "http://hl7.org/fhir/sid/us-npi",
+            "value": "9990000003"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Natarajan",
+            "given": [
+              "Priya"
+            ],
+            "prefix": [
+              "Dr."
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Practitioner/kidney-dr-natarajan"
+      }
+    }
+  ]
+}

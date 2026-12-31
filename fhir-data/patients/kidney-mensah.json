@@ -1,0 +1,1611 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:patient-kidney-mensah",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "kidney-mensah",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "use": "usual",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MR",
+                  "display": "Medical record number"
+                }
+              ]
+            },
+            "system": "https://kidney-demo.example.org/mrn",
+            "value": "KD100001"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Mensah",
+            "given": [
+              "Daniel",
+              "Kofi"
+            ],
+            "prefix": [
+              "Mr."
+            ]
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1955-03-14",
+        "address": [
+          {
+            "use": "home",
+            "line": [
+              "18 Willow Court"
+            ],
+            "city": "Columbus",
+            "postalCode": "43215",
+            "country": "US"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/kidney-mensah"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:encounter-kidney-mensah-clinic-20261201",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "kidney-mensah-clinic-20261201",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "text": "Diabetes and kidney review clinic"
+          }
+        ],
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "Practitioner/kidney-dr-brooks"
+            }
+          }
+        ],
+        "period": {
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-01T09:40:00Z"
+        },
+        "reasonCode": [
+          {
+            "text": "Diabetes and kidney review clinic"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Encounter/kidney-mensah-clinic-20261201"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-egfr-20250612",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-egfr-20250612",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2025-06-12T09:00:00Z",
+        "issued": "2025-06-12T13:30:00Z",
+        "valueQuantity": {
+          "value": 52,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-egfr-20250612"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-creat-20250612",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-creat-20250612",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2025-06-12T09:00:00Z",
+        "issued": "2025-06-12T13:30:00Z",
+        "valueQuantity": {
+          "value": 1.45,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.74,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.35,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-creat-20250612"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-uacr-20250612",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-uacr-20250612",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9318-7",
+              "display": "Albumin/Creatinine [Mass Ratio] in Urine"
+            }
+          ],
+          "text": "Urine albumin/creatinine ratio"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2025-06-12T09:00:00Z",
+        "issued": "2025-06-12T13:30:00Z",
+        "valueQuantity": {
+          "value": 62,
+          "unit": "mg/g",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/g"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-uacr-20250612"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-egfr-20251002",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-egfr-20251002",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2025-10-02T09:00:00Z",
+        "issued": "2025-10-02T13:30:00Z",
+        "valueQuantity": {
+          "value": 47,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-egfr-20251002"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-creat-20251002",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-creat-20251002",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2025-10-02T09:00:00Z",
+        "issued": "2025-10-02T13:30:00Z",
+        "valueQuantity": {
+          "value": 1.57,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.74,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.35,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-creat-20251002"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-egfr-20260210",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-egfr-20260210",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-02-10T09:00:00Z",
+        "issued": "2026-02-10T13:30:00Z",
+        "valueQuantity": {
+          "value": 41,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-egfr-20260210"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-creat-20260210",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-creat-20260210",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-02-10T09:00:00Z",
+        "issued": "2026-02-10T13:30:00Z",
+        "valueQuantity": {
+          "value": 1.76,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.74,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.35,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-creat-20260210"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-egfr-20260618",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-egfr-20260618",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-06-18T09:00:00Z",
+        "issued": "2026-06-18T13:30:00Z",
+        "valueQuantity": {
+          "value": 35,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-egfr-20260618"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-creat-20260618",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-creat-20260618",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-06-18T09:00:00Z",
+        "issued": "2026-06-18T13:30:00Z",
+        "valueQuantity": {
+          "value": 2.0,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.74,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.35,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-creat-20260618"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-uacr-20260618",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-uacr-20260618",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9318-7",
+              "display": "Albumin/Creatinine [Mass Ratio] in Urine"
+            }
+          ],
+          "text": "Urine albumin/creatinine ratio"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-06-18T09:00:00Z",
+        "issued": "2026-06-18T13:30:00Z",
+        "valueQuantity": {
+          "value": 85,
+          "unit": "mg/g",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/g"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-uacr-20260618"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-egfr-20260922",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-egfr-20260922",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-09-22T09:00:00Z",
+        "issued": "2026-09-22T13:30:00Z",
+        "valueQuantity": {
+          "value": 29,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-egfr-20260922"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-creat-20260922",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-creat-20260922",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-09-22T09:00:00Z",
+        "issued": "2026-09-22T13:30:00Z",
+        "valueQuantity": {
+          "value": 2.34,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.74,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.35,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-creat-20260922"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-egfr-20261201",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-egfr-20261201",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-12-01T09:00:00Z",
+        "issued": "2026-12-01T13:30:00Z",
+        "valueQuantity": {
+          "value": 24,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-egfr-20261201"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-creat-20261201",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-creat-20261201",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-12-01T09:00:00Z",
+        "issued": "2026-12-01T13:30:00Z",
+        "valueQuantity": {
+          "value": 2.74,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.74,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.35,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-creat-20261201"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-uacr-20261201",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-uacr-20261201",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9318-7",
+              "display": "Albumin/Creatinine [Mass Ratio] in Urine"
+            }
+          ],
+          "text": "Urine albumin/creatinine ratio"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-12-01T09:00:00Z",
+        "issued": "2026-12-01T13:30:00Z",
+        "valueQuantity": {
+          "value": 110,
+          "unit": "mg/g",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/g"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-uacr-20261201"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-k-20261201",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-k-20261201",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2823-3",
+              "display": "Potassium [Moles/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Potassium"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-12-01T09:00:00Z",
+        "issued": "2026-12-01T13:30:00Z",
+        "valueQuantity": {
+          "value": 5.3,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 3.5,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 5.1,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-k-20261201"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-mensah-weight-20261201",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-mensah-weight-20261201",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "29463-7",
+              "display": "Body weight"
+            }
+          ],
+          "text": "Body weight"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "effectiveDateTime": "2026-12-01T09:00:00Z",
+        "issued": "2026-12-01T13:30:00Z",
+        "valueQuantity": {
+          "value": 82,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-mensah-weight-20261201"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:condition-kidney-mensah-condition-1",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "kidney-mensah-condition-1",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Diabetes mellitus type 2"
+            }
+          ],
+          "text": "Diabetes mellitus type 2"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "onsetDateTime": "2014-05-20"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/kidney-mensah-condition-1"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:condition-kidney-mensah-condition-2",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "kidney-mensah-condition-2",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "59621000",
+              "display": "Essential hypertension"
+            }
+          ],
+          "text": "Essential hypertension"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "onsetDateTime": "2012-09-11"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/kidney-mensah-condition-2"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:medicationrequest-kidney-mensah-med-1",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "kidney-mensah-med-1",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "community",
+                "display": "Community"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "6809",
+              "display": "metformin"
+            }
+          ],
+          "text": "Metformin 1000 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "authoredOn": "2019-03-01",
+        "requester": {
+          "reference": "Practitioner/kidney-dr-brooks",
+          "display": "Dr. Hannah Brooks"
+        },
+        "dosageInstruction": [
+          {
+            "text": "1000 mg by mouth twice daily"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/kidney-mensah-med-1"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:medicationrequest-kidney-mensah-med-2",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "kidney-mensah-med-2",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "community",
+                "display": "Community"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "5640",
+              "display": "ibuprofen"
+            }
+          ],
+          "text": "Ibuprofen 400 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "authoredOn": "2026-08-14",
+        "requester": {
+          "reference": "Practitioner/kidney-dr-brooks",
+          "display": "Dr. Hannah Brooks"
+        },
+        "dosageInstruction": [
+          {
+            "text": "400 mg by mouth up to three times daily as needed for knee pain",
+            "asNeededBoolean": true
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/kidney-mensah-med-2"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:medicationrequest-kidney-mensah-med-3",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "kidney-mensah-med-3",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "community",
+                "display": "Community"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "29046",
+              "display": "lisinopril"
+            }
+          ],
+          "text": "Lisinopril 20 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "authoredOn": "2013-01-15",
+        "requester": {
+          "reference": "Practitioner/kidney-dr-brooks",
+          "display": "Dr. Hannah Brooks"
+        },
+        "dosageInstruction": [
+          {
+            "text": "20 mg by mouth once daily"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/kidney-mensah-med-3"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:medicationrequest-kidney-mensah-med-4",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "kidney-mensah-med-4",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "community",
+                "display": "Community"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "4603",
+              "display": "furosemide"
+            }
+          ],
+          "text": "Furosemide 40 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "authoredOn": "2025-11-03",
+        "requester": {
+          "reference": "Practitioner/kidney-dr-brooks",
+          "display": "Dr. Hannah Brooks"
+        },
+        "dosageInstruction": [
+          {
+            "text": "40 mg by mouth once daily"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/kidney-mensah-med-4"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:medicationrequest-kidney-mensah-med-5",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "kidney-mensah-med-5",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "community",
+                "display": "Community"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "83367",
+              "display": "atorvastatin"
+            }
+          ],
+          "text": "Atorvastatin 40 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/kidney-mensah"
+        },
+        "authoredOn": "2016-06-30",
+        "requester": {
+          "reference": "Practitioner/kidney-dr-brooks",
+          "display": "Dr. Hannah Brooks"
+        },
+        "dosageInstruction": [
+          {
+            "text": "40 mg by mouth at night"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/kidney-mensah-med-5"
+      }
+    }
+  ]
+}

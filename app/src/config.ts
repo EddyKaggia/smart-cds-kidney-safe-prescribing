@@ -34,10 +34,17 @@ export const FHIR_SERVERS: FhirServerOption[] = [
     auth: "smart",
   },
   {
+    id: "local-launcher",
+    name: "Local SMART launcher",
+    description: "The SMART launcher from docker compose, in front of the local demo patients: sign-in and patient picker, as with an EHR.",
+    url: import.meta.env.VITE_LOCAL_LAUNCHER_FHIR_URL ?? "http://localhost:9090/v/r4/fhir",
+    auth: "smart",
+  },
+  {
     id: "local",
     name: "Local FHIR server (development)",
     description: "The HAPI server from docker compose with the curated kidney demo patients. No sign-in.",
-    url: import.meta.env.VITE_LOCAL_FHIR_URL ?? "http://localhost:8080/fhir",
+    url: import.meta.env.VITE_LOCAL_FHIR_URL ?? "http://localhost:8090/fhir",
     auth: "open",
   },
 ];
