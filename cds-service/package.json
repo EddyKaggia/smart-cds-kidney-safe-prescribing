@@ -1,0 +1,28 @@
+{
+  "name": "@kidney/cds-service",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CDS Hooks 2.0 service: order-sign and patient-view advice for kidney-safe prescribing",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/main.js --external:fastify --external:@fastify/cors --external:jose",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@kidney/rules": "*",
+    "fastify": "^5.12.10",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/fhir": "^0.0.44",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
