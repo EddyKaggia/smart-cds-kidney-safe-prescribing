@@ -45,9 +45,9 @@ export function labCodeOf(code: Codeable | undefined): LabCode | undefined {
 }
 
 /**
- * RxNorm ingredient codes, by the group a rule needs. Real EHRs often send product-level codes
- * (a strength and form, e.g. "metformin 500 mg oral tablet"); mapping those to ingredients needs
- * RxNorm's relationships and is not done here.
+ * RxNorm ingredient codes, by the group a rule needs. EHRs often send product-level codes instead
+ * (a strength and form, e.g. "Naproxen 500 MG Oral Tablet"), so a medication's ingredients are
+ * also recognised by name: see ingredientsOf.
  */
 export const INGREDIENTS = {
   metformin: ["6809"],
@@ -72,6 +72,41 @@ export const INGREDIENTS = {
   ],
   gabapentin: ["25480"],
 } as const;
+
+/** RxNorm ingredient code → ingredient name, for every ingredient a rule uses. */
+export const INGREDIENT_NAMES: Readonly<Record<string, string>> = {
+  "6809": "metformin",
+  "5640": "ibuprofen",
+  "7258": "naproxen",
+  "3355": "diclofenac",
+  "140587": "celecoxib",
+  "29046": "lisinopril",
+  "3827": "enalapril",
+  "35296": "ramipril",
+  "52175": "losartan",
+  "69749": "valsartan",
+  "4603": "furosemide",
+  "1808": "bumetanide",
+  "5487": "hydrochlorothiazide",
+  "9997": "spironolactone",
+  "25480": "gabapentin",
+};
+
+/**
+ * The known ingredients of a medication, as RxNorm ingredient codes: from ingredient codes on it,
+ * and from ingredient names in its coding displays or text, so that product-level codes
+ * ("Naproxen 500 MG Oral Tablet") and combinations ("losartan / hydrochlorothiazide") are covered.
+ * Matching RxNorm's own relationships (via RxNav) would be more complete; names are enough for the
+ * small set of ingredients the rules use, with no network call at the point of care.
+ */
+export function ingredientsOf(rxnormCodes: readonly string[], texts: readonly (string | undefined)[]): string[] {
+  const found = new Set(rxnormCodes.filter((c) => c in INGREDIENT_NAMES));
+  const words = texts.filter(Boolean).join(" ").toLowerCase();
+  for (const [code, name] of Object.entries(INGREDIENT_NAMES)) {
+    if (new RegExp(`\\b${name}\\b`).test(words)) found.add(code);
+  }
+  return [...found];
+}
 
 /** Problem-list codes that mean chronic kidney disease is already recorded. */
 export const CKD_CONDITION_CODES = {

@@ -21,5 +21,5 @@ export function series(...points: [string, number][]): DatedValue[] {
 }
 
 export function medication(id: string, rxnorm: string, name = id): MedicationFact {
-  return { id, name, rxnorm: [rxnorm] };
+  return { id, name, rxnorm: [rxnorm], ingredients: [rxnorm] };
 }

@@ -56,8 +56,8 @@ export const nsaids: DrugRule = {
 
     // The "triple whammy": an NSAID with an ACE inhibitor or ARB and a diuretic.
     const others = facts.medications.filter((m) => m.id !== medication.id);
-    const raas = others.find((m) => m.rxnorm.some((c) => (INGREDIENTS.aceInhibitorsAndArbs as readonly string[]).includes(c)));
-    const diuretic = others.find((m) => m.rxnorm.some((c) => (INGREDIENTS.diuretics as readonly string[]).includes(c)));
+    const raas = others.find((m) => m.ingredients.some((c) => (INGREDIENTS.aceInhibitorsAndArbs as readonly string[]).includes(c)));
+    const diuretic = others.find((m) => m.ingredients.some((c) => (INGREDIENTS.diuretics as readonly string[]).includes(c)));
     if (raas && diuretic) {
       findings.push({
         severity: "warning",

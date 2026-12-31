@@ -1,4 +1,4 @@
-import { RXNORM, isCkdCode, labCodeOf } from "./codes";
+import { RXNORM, ingredientsOf, isCkdCode, labCodeOf } from "./codes";
 import type { Sex } from "./kidney-function";
 import { creatinineInMgDl, uacrInMgG, weightInKg } from "./units";
 
@@ -31,8 +31,10 @@ export interface DatedValue {
 export interface MedicationFact {
   id: string;
   name: string;
-  /** RxNorm codes on the medication. Ingredient-level codes are what the rules match. */
+  /** RxNorm codes on the medication, as sent (ingredient or product level). */
   rxnorm: string[];
+  /** The RxNorm ingredient codes the rules know, found from codes or names (codes.ts, ingredientsOf). What the rules match. */
+  ingredients: string[];
   dosage?: string;
   authoredOn?: string;
 }
@@ -103,6 +105,7 @@ export function factsFromFhir(inputs: FhirInputs): KidneyFacts {
       id: m.id ?? name,
       name,
       rxnorm,
+      ingredients: ingredientsOf(rxnorm, [concept?.text, ...(concept?.coding ?? []).map((c) => c.display), m.medicationReference?.display]),
       ...(dosage ? { dosage } : {}),
       ...(m.authoredOn ? { authoredOn: m.authoredOn } : {}),
     });

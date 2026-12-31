@@ -90,7 +90,19 @@ describe("factsFromFhir: medications and conditions", () => {
         prescription("stopped", "7258", { status: "stopped" }),
       ],
     });
-    expect(f.medications).toEqual([{ id: "metformin", name: "metformin tablet", rxnorm: ["6809"], dosage: "once daily" }]);
+    expect(f.medications).toEqual([{ id: "metformin", name: "metformin tablet", rxnorm: ["6809"], ingredients: ["6809"], dosage: "once daily" }]);
+  });
+
+  it("recognises ingredients by name when the code is product-level, including combinations", () => {
+    const f = factsFromFhir({
+      ...empty,
+      medicationRequests: [
+        prescription("x", "198013", { medicationCodeableConcept: { coding: [{ system: RXNORM, code: "198013", display: "Naproxen 500 MG Oral Tablet" }] } }),
+        prescription("y", "979468", { medicationCodeableConcept: { text: "Losartan potassium 50 MG / Hydrochlorothiazide 12.5 MG Oral Tablet" } }),
+        prescription("z", "0", { medicationCodeableConcept: { text: "Metformina (not an ingredient name)" } }),
+      ],
+    });
+    expect(f.medications.map((m) => m.ingredients)).toEqual([["7258"], ["5487", "52175"], []]);
   });
 
   it("recognises CKD on the problem list by SNOMED CT or ICD-10-CM N18", () => {

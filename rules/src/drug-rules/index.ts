@@ -37,7 +37,7 @@ export function creatinineClearance(facts: KidneyFacts): CrCl {
 }
 
 function rulesFor(medication: MedicationFact): DrugRule[] {
-  return DRUG_RULES.filter((r) => r.ingredients.some((code) => medication.rxnorm.includes(code)));
+  return DRUG_RULES.filter((r) => r.ingredients.some((code) => medication.ingredients.includes(code)));
 }
 
 export function worstSeverity(findings: readonly Finding[]): Severity | "none" {
