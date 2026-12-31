@@ -11,8 +11,8 @@ development launch uses to list them.
 | Patient (ID) | Story | What it tests |
 |---|---|---|
 | **Mr. Daniel Mensah**, 71 (`kidney-mensah`) | Type 2 diabetes and hypertension. eGFR falls from 52 to 24 over 18 months (CKD G4), uACR 62 → 110 mg/g (A2). CKD is **not** on his problem list. On metformin, ibuprofen as needed, lisinopril and furosemide | The README's clinical story: staging G4 A2, "CKD not on problem list", metformin contraindicated below 30, NSAID with an ACE inhibitor and a diuretic ("triple whammy") |
-| **Mrs. Grace Owusu**, 64 (`kidney-owusu`) | Normal kidney function (eGFR ~80), then one admission with urinary sepsis: eGFR 28 on 10 Nov 2026, recovering to 76 by 5 Dec. Takes naproxen for knee osteoarthritis | **Chronicity:** an acute kidney injury must not be labelled CKD. A prescribing check uses the *current* value |
-| **Mr. Tomas Silva**, 58 (`kidney-silva`) | The lab reports creatinine only, no eGFR: 1.55, 1.62, 1.70 mg/dL over 9 months. Weight 95 kg. On gabapentin | eGFR recalculated with CKD-EPI 2021 (about 52, 49, 46: G3a, persistent). Gabapentin is dosed by **creatinine clearance** (Cockcroft-Gault), not eGFR |
+| **Mrs. Grace Owusu**, 64 (`kidney-owusu`) | Normal kidney function (eGFR ~80), then one admission with urinary sepsis: eGFR 28 on 10 Nov 2026, recovering to 76 by 5 Dec. Takes naproxen for knee osteoarthritis | **Chronicity:** an acute kidney injury must not be labelled CKD (she stages G2 A1, no CKD). Naproxen is still flagged, for the recent drop |
+| **Mr. Tomas Silva**, 58 (`kidney-silva`) | The lab reports creatinine only, no eGFR: 1.55, 1.62, 1.70 mg/dL over 9 months. Weight 95 kg. On gabapentin | eGFR recalculated with CKD-EPI 2021 (about 52, 49, 46: G3a, persistent). Gabapentin is dosed by **creatinine clearance** (Cockcroft-Gault), not eGFR: CrCl 64 mL/min, so the usual dose range, although the eGFR is 46 |
 | **Ms. Aisha Rahman**, 45 (`kidney-rahman`) | Type 2 diabetes, normal kidney function (eGFR 96–101), uACR 12 mg/g. On metformin | No false alarms: metformin is fine here |
 
 Three practitioners (`kidney-dr-brooks`, `kidney-dr-reyes`, `kidney-dr-natarajan`) prescribe

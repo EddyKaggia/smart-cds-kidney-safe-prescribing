@@ -4,7 +4,7 @@
 
 **A clinician-facing app that runs inside the EHR, shows a patient's kidney function at a glance, and warns the prescriber *before* they sign a medication that is unsafe for that patient's kidneys.**
 
-> **Status: Milestone 1 of 6 complete.** The SMART app launches from an EHR (or on its own), signs in with PKCE and shows the patient and their kidney results, against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
+> **Status: Milestone 2 of 6 complete.** The Kidney Dashboard launches from an EHR (or on its own), signs in with PKCE, and shows the patient's KDIGO stage, an eGFR trend chart, a diagnosis check and a medication review, all from one shared, tested rules package. It runs against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
 
 ---
 
@@ -134,11 +134,11 @@ flowchart LR
 
 | Skill | Where it shows |
 |---|---|
-| SMART App Launch 2.x: EHR and standalone launch, PKCE, scopes | `app/src/auth/` |
+| SMART App Launch 2.x: EHR and standalone launch, PKCE, scopes | `app/src/smart/`, `app/src/config.ts` |
 | SMART Backend Services (JWT client assertion) | `population/` |
 | FHIR R4 REST queries, US Core profiles, search parameters, paging | `app/src/fhir/`, `cds-service/src/prefetch/` |
 | CDS Hooks 2.0: discovery, `order-sign`, `patient-view`, suggestions, feedback | `cds-service/` |
-| Terminology: LOINC (labs), RxNorm (drugs), SNOMED CT (conditions), ValueSets | `rules/valuesets/` |
+| Terminology: LOINC (labs), RxNorm (drugs), SNOMED CT and ICD-10-CM (conditions), value sets | `rules/src/codes.ts` |
 | Clinical logic as tested, versioned code | `rules/` (shared TypeScript package) |
 | React + TypeScript frontend, data visualisation, accessibility | `app/` |
 | Node.js + TypeScript backend | `cds-service/` |
@@ -166,7 +166,7 @@ flowchart LR
 
 | Layer | Technology |
 |---|---|
-| SMART app | React, TypeScript, Vite, `fhirclient` (SMART JS client), Recharts |
+| SMART app | React, TypeScript, Vite, `fhirclient` (SMART JS client), hand-drawn SVG chart |
 | CDS Hooks service | Node.js, TypeScript, Fastify |
 | Shared rules | TypeScript package with unit tests (Vitest) |
 | Local FHIR server | **HAPI FHIR** (Docker), loaded with curated synthetic demo patients |
@@ -235,10 +235,11 @@ smart-cds-kidney-safe-prescribing/
 If you have 10 minutes as a reviewer:
 
 1. **`rules/src/ckd-stage.ts`** and its tests: KDIGO staging as pure, fully tested functions.
-2. **`rules/src/drug-rules/`**: each drug rule records its threshold, evidence source and suggested action.
-3. **`cds-service/src/hooks/order-sign.ts`**: prefetch, card building and suggestion actions.
-4. **`app/src/auth/`**: the SMART launch flow and scope handling.
-5. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: design decisions, including how alert fatigue was handled.
+2. **`rules/src/drug-rules/`**: each drug rule records its thresholds, the measure it uses (eGFR or CrCl) and its evidence source.
+3. **`rules/src/demo-patients.test.ts`**: the four demo patients run through the rules end to end.
+4. **`cds-service/src/hooks/order-sign.ts`**: prefetch, card building and suggestion actions.
+5. **`app/src/smart/`** and **`app/src/fhir/`**: the SMART launch flow, scopes and US Core searches.
+6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: design decisions, including how alert fatigue was handled.
 
 ---
 
@@ -246,7 +247,7 @@ If you have 10 minutes as a reviewer:
 
 **Core (enough to show and to discuss in an interview)**
 - [x] **Milestone 1: Foundations.** Monorepo, HAPI FHIR with curated demo patients and a SMART launcher in Docker, EHR and standalone launch reading `Patient` and `Observation`.
-- [ ] **Milestone 2: Kidney Dashboard.** eGFR chart, KDIGO staging, medication review list.
+- [x] **Milestone 2: Kidney Dashboard.** Shared `rules/` package (CKD-EPI 2021, Cockcroft-Gault, KDIGO staging with the 3-month chronicity rule, metformin, NSAID and gabapentin rules), eGFR trend chart, diagnosis check, medication review and handover summary.
 - [ ] **Milestone 3: CDS Hooks.** `order-sign` and `patient-view` services, tested in the CDS Hooks Sandbox.
 - [ ] **Milestone 4: Real sandboxes.** EHR launch against Epic and Oracle Health sandboxes.
 

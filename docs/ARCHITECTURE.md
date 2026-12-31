@@ -42,20 +42,26 @@ flowchart TB
 ```
 
 ### `rules/`: the clinical core
-- Pure functions with no I/O: `stageCkd(observations, now)`, `evaluateDrug(medication, renalContext)`.
-- Inputs are plain FHIR R4 types (`@types/fhir`), so the same code runs in the browser and in Node.
-- Drug rules are **data plus small predicates**. Each rule declares `id`, `version`, `appliesTo` (RxNorm ingredient ValueSet), `renalMeasure` (`eGFR` | `CrCl`), thresholds, card severity, suggestion template and `evidence` (citation + URL).
-- Covered by table-driven unit tests, including boundary values (eGFR exactly 30, 45, 60) and chronicity edge cases.
+- Pure functions with no I/O, in four steps:
+  1. `factsFromFhir({ patient, observations, conditions, medicationRequests })` turns FHIR R4 resources into `KidneyFacts`: each result in one unit (creatinine mg/dL, uACR mg/g, weight kg), oldest first; only final results; active prescriptions and active problem-list entries. Unknown units and values with a comparator (`<15`) are left out rather than guessed.
+  2. `assessCkd(facts)` builds the eGFR series (adding CKD-EPI 2021 values for creatinine on days with no reported eGFR), stages G and A from the latest results, and applies the **chronicity rule**: CKD only when eGFR < 60 or uACR ≥ 30 mg/g has persisted, unbroken, for more than 90 days. Otherwise it is "unconfirmed" (possible AKI) or "no CKD". It also finds CKD on the problem list.
+  3. `reviewMedications(facts, assessment, today)` runs each active medication through the drug rules, most severe first.
+  4. `plainLanguageSummary(assessment, reviews)` writes the handover sentences.
+- The same code runs in the browser and in Node, so the CDS Hooks service (Milestone 3) calls the same functions on its prefetched resources.
+- Each drug rule declares `id`, `ingredients` (RxNorm ingredient codes, from `codes.ts`), `source` (citation), and an `evaluate` function returning findings with a severity (`critical`, `warning`, `info`, `ok`), a one-line summary with the patient's own value and threshold, a detail, and the `basis` it used (`eGFR`, `CrCl` or the medication list). Rules: metformin (eGFR), NSAIDs (eGFR, recent drop, "triple whammy"), gabapentin (Cockcroft-Gault CrCl).
+- Covered by table-driven unit tests at the boundaries (eGFR exactly 30, 45, 60; 90 days exactly), unit conversions, the FHIR mapping, and the four demo patients end to end.
 
 ### `app/`: SMART on FHIR app
-- `fhirclient` handles `/launch` and `/callback`, PKCE and token refresh.
-- The data layer uses React Query wrappers around FHIR searches, with `_count` paging and `Bundle.link[next]` handling.
-- Queries:
-  - `Observation?patient={id}&code=http://loinc.org|98979-8,http://loinc.org|2160-0,http://loinc.org|9318-7&_sort=-date`
-  - `MedicationRequest?patient={id}&status=active`
-  - `Condition?patient={id}&category=problem-list-item`
-- Handles both `medicationCodeableConcept` and `medicationReference` (vendors differ).
-- Accessible charts (WCAG 2.1 AA): table fallback and keyboard navigation.
+- `fhirclient` handles the launch (`launch.html`) and the redirect back (`index.html`), PKCE and the token.
+- Components depend on a small `FhirSource` interface (read, search with paging up to 20 pages), not on `fhirclient`, so they are tested with plain objects.
+- Four searches in parallel (US Core search parameters):
+  - `Patient/{id}`
+  - `Observation?patient={id}&code={every LOINC code in rules/src/codes.ts}&_sort=-date&_count=100`
+  - `Condition?patient={id}&category=problem-list-item&_count=100`
+  - `MedicationRequest?patient={id}&status=active&_count=100`
+- The patient and results are required. The problem list and medications may fail on their own (for example a scope the EHR did not grant): that panel says so and the rest still shows. Without the problem list, the app does not claim that CKD is missing from it.
+- Reads `medicationCodeableConcept`. For `medicationReference` it shows the reference's display text, with no rule applied.
+- Accessible chart: SVG with a title and a text description, KDIGO bands labelled as well as coloured, each point a keyboard-focusable link to its row in the results table, which is the chart's text alternative. See ADR-007.
 
 ### `cds-service/`: CDS Hooks 2.0
 - `GET /cds-services` (discovery) advertises `kidney-order-sign` and `kidney-patient-view` with prefetch templates:
@@ -105,6 +111,11 @@ flowchart TB
 **Context.** Synthea generates realistic populations, but each patient's kidney story is random, and tests need to know exactly what a patient shows (an eGFR crossing 30, an AKI that recovers).
 **Decision.** Four hand-curated patients, one per behaviour to test, with creatinine solved from eGFR by CKD-EPI 2021 so the two always agree. See [fhir-data/README.md](../fhir-data/README.md).
 **Consequences.** Demos and tests are predictable and reviewable. Synthea remains an option for load testing the population view.
+
+### ADR-007: A hand-drawn SVG chart instead of a chart library
+**Context.** The dashboard needs one chart: eGFR over time with the KDIGO bands behind it. A chart library such as Recharts would be the largest dependency in the app for that one chart, and its accessibility (name, description, keyboard access to points) would need working around.
+**Decision.** About 100 lines of React that draw the SVG directly, styled only by CSS classes in the app's stylesheet.
+**Consequences.** No dependency, and full control of the accessible name, description and point links. A second, interactive chart (zoom, tooltips) would be the point to reconsider.
 
 ---
 
@@ -157,5 +168,8 @@ Vendor quirks are recorded in `docs/vendor-notes.md`. In interviews, these notes
 ## Known limitations
 
 - Rules are illustrative and incomplete. There is no paediatric dosing and no dialysis-specific logic.
-- CrCl calculation depends on a recent weight being available.
+- CrCl calculation depends on a recent weight being available, and uses actual body weight, which overestimates clearance in obesity.
+- Drug rules match RxNorm **ingredient** codes. Product-level codes (for example "metformin 500 mg oral tablet"), which EHRs often send, are not yet mapped to their ingredients.
+- `medicationReference` is not resolved, so those medications get no rule.
+- Only final, amended or corrected results are used by the rules; preliminary results show in the table but are not staged.
 - Sandbox data varies by vendor, and some write operations are not permitted.

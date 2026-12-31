@@ -32,7 +32,7 @@ Clinicians have to piece these together under time pressure. This project does t
 |---|---|
 | **Kidney function trend** | eGFR over time, with the stage bands shaded behind the line and each point linked to its lab result |
 | **CKD stage** | KDIGO G category (from eGFR) and A category (from uACR), e.g. **G3b A2** |
-| **Diagnosis check** | "Meets CKD criteria but CKD is not on the problem list", with an option to add it |
+| **Diagnosis check** | "Meets CKD criteria but CKD is not on the problem list", with a suggestion to add it (adding it from the app needs write access, which is planned) |
 | **Medication review** | Each current medication with a green / amber / red indicator and the reason, e.g. *"Metformin: contraindicated below eGFR 30 (current 24)"* |
 | **Plain-language summary** | Two or three sentences suitable for a handover |
 
@@ -89,7 +89,7 @@ When a clinician presses **Sign** on a new prescription, the EHR asks this servi
 | Drug / class | Rule (simplified) | Card type | Source |
 |---|---|---|---|
 | **Metformin** | eGFR < 30: contraindicated. 30–45: do not start; if already on it, review benefit vs risk. | Critical (< 30); warning (30–45) | FDA Drug Safety Communication, 2016 |
-| **NSAIDs** (e.g. ibuprofen, naproxen) | Avoid with eGFR < 30. Caution in G3. Extra warning if also on an ACE inhibitor/ARB **and** a diuretic (the "triple whammy" AKI risk). | Warning | KDIGO 2024 CKD guideline |
+| **NSAIDs** (e.g. ibuprofen, naproxen) | Avoid with eGFR < 30. Caution in G3. Extra warning if also on an ACE inhibitor/ARB **and** a diuretic (the "triple whammy" AKI risk), or if eGFR fell sharply in the last 3 months and recovered (possible AKI). | Warning | KDIGO 2024 CKD guideline |
 | **Gabapentin** | Dose reduction when CrCl < 60 mL/min. | Information with dose guidance | Gabapentin prescribing information |
 | **Not on problem list** | CKD criteria met for > 3 months but no CKD diagnosis recorded | Information (`patient-view`) | KDIGO 2024 definition of CKD |
 
