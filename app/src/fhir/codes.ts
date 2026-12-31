@@ -1,28 +1,12 @@
 /**
- * LOINC codes for the kidney labs. EHRs report eGFR under different codes depending on the
- * equation the lab used, so the app asks for all of them and says which one each result is.
+ * The lab codes come from the rules package, so the app asks the server for exactly the results
+ * the rules use. The table shows the kidney results; body weight is only used for creatinine
+ * clearance.
  */
-export const LOINC = "http://loinc.org";
+import { LAB_CODES, type LabCode } from "@kidney/rules";
 
-export interface LabCode {
-  code: string;
-  label: string;
-  kind: "egfr" | "creatinine" | "uacr";
-}
+export { LOINC, LAB_CODES, labCodeOf, type LabCode } from "@kidney/rules";
 
-export const RENAL_LAB_CODES: LabCode[] = [
-  { code: "98979-8", label: "eGFR (CKD-EPI 2021)", kind: "egfr" },
-  { code: "62238-1", label: "eGFR (CKD-EPI 2009)", kind: "egfr" },
-  { code: "33914-3", label: "eGFR (MDRD)", kind: "egfr" },
-  { code: "2160-0", label: "Creatinine, serum", kind: "creatinine" },
-  { code: "9318-7", label: "Albumin/creatinine ratio, urine", kind: "uacr" },
-];
+export const TABLE_LAB_KINDS: ReadonlySet<LabCode["kind"]> = new Set(["egfr", "creatinine", "uacr", "potassium"]);
 
-export function labCodeOf(observation: fhir4.Observation): LabCode | undefined {
-  for (const coding of observation.code.coding ?? []) {
-    if (coding.system !== LOINC) continue;
-    const known = RENAL_LAB_CODES.find((c) => c.code === coding.code);
-    if (known) return known;
-  }
-  return undefined;
-}
+export const QUERY_LAB_CODES: readonly LabCode[] = LAB_CODES;

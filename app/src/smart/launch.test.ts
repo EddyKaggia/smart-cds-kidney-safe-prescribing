@@ -56,10 +56,10 @@ describe("standalone launch", () => {
 });
 
 describe("scopes", () => {
-  it("are read-only and limited to what the app shows (least privilege)", () => {
+  it("are read-only and limited to what the app uses (least privilege)", () => {
     for (const scope of [SCOPES.ehrLaunch, SCOPES.standaloneLaunch]) {
       const resourceScopes = scope.split(" ").filter((s) => s.startsWith("patient/"));
-      expect(resourceScopes).toEqual(["patient/Patient.rs", "patient/Observation.rs"]);
+      expect(resourceScopes).toEqual(["patient/Patient.rs", "patient/Observation.rs", "patient/Condition.rs", "patient/MedicationRequest.rs"]);
       expect(scope).not.toMatch(/\*|\.write|\.c\b|\.u\b|\.d\b/);
     }
   });

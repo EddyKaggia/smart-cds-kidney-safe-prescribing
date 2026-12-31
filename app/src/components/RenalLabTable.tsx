@@ -12,10 +12,10 @@ function formatValue(result: LabResult): string {
   return result.text ?? "No value";
 }
 
-/** Kidney labs, newest first. Milestone 2 adds the trend chart and staging above this table. */
+/** Kidney labs, newest first. Also the text alternative to the trend chart, whose points link to these rows. */
 export function RenalLabTable({ results }: { results: LabResult[] }) {
   if (results.length === 0) {
-    return <p className="empty">No eGFR, creatinine or urine albumin results for this patient.</p>;
+    return <p className="empty">No eGFR, creatinine, urine albumin or potassium results for this patient.</p>;
   }
   return (
     <table className="labs">
@@ -25,7 +25,7 @@ export function RenalLabTable({ results }: { results: LabResult[] }) {
       </thead>
       <tbody>
         {results.map((r) => (
-          <tr key={r.id}>
+          <tr key={r.id} id={`lab-${r.id}`}>
             <td>{formatDate(r.date)}</td>
             <td>{r.lab.label}</td>
             <td className="value">{formatValue(r)}</td>

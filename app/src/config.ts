@@ -7,10 +7,10 @@ export const CLIENT_ID = import.meta.env.VITE_SMART_CLIENT_ID ?? "kidney-dashboa
 
 /**
  * SMART v2 scopes, least privilege (ADR-004): read only, and only the resource types the app
- * shows. `.rs` = read and search. An EHR launch receives the patient from the EHR (`launch`);
+ * uses: the patient, their results, problem list and prescriptions. `.rs` = read and search. An EHR launch receives the patient from the EHR (`launch`);
  * a standalone launch asks the user to pick one (`launch/patient`).
  */
-const READ_SCOPES = ["patient/Patient.rs", "patient/Observation.rs"];
+const READ_SCOPES = ["patient/Patient.rs", "patient/Observation.rs", "patient/Condition.rs", "patient/MedicationRequest.rs"];
 export const SCOPES = {
   ehrLaunch: ["launch", "openid", "fhirUser", ...READ_SCOPES].join(" "),
   standaloneLaunch: ["launch/patient", "openid", "fhirUser", ...READ_SCOPES].join(" "),
