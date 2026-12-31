@@ -64,17 +64,22 @@ flowchart TB
 - Accessible chart: SVG with a title and a text description, KDIGO bands labelled as well as coloured, each point a keyboard-focusable link to its row in the results table, which is the chart's text alternative. See ADR-007.
 
 ### `cds-service/`: CDS Hooks 2.0
-- `GET /cds-services` (discovery) advertises `kidney-order-sign` and `kidney-patient-view` with prefetch templates:
+Fastify on Node.js, bundled with esbuild (rules included) into one file. Details and configuration: [cds-service/README.md](../cds-service/README.md).
+- `GET /cds-services` (discovery) advertises `kidney-order-sign` and `kidney-patient-view`. Their prefetch templates are the app's own searches (`rules/src/searches.ts`) with the `{{context.patientId}}` token:
   ```json
   {
     "patient": "Patient/{{context.patientId}}",
-    "renalLabs": "Observation?patient={{context.patientId}}&code=http://loinc.org|98979-8,http://loinc.org|2160-0&_sort=-date&_count=20",
-    "weight": "Observation?patient={{context.patientId}}&code=http://loinc.org|29463-7&_sort=-date&_count=1"
+    "labs": "Observation?patient={{context.patientId}}&code=<every LOINC code the rules use>&_sort=-date&_count=100",
+    "conditions": "Condition?patient={{context.patientId}}&category=problem-list-item&_count=100",
+    "medications": "MedicationRequest?patient={{context.patientId}}&status=active&_count=100"
   }
   ```
-- Falls back to querying `fhirServer` with the supplied `fhirAuthorization` when prefetch data is missing.
-- Reads draft orders from `context.draftOrders` (a Bundle of `MedicationRequest`) and returns `cards[]` with `suggestions[].actions` (delete or create).
-- `POST /cds-services/{id}/feedback` stores accepted and overridden outcomes for rule tuning.
+- **Trust:** each call's JWT is verified (issuer on the trusted list, signature from its JWKS, `aud` equal to the service URL, at most 5 minutes old, `jti` not replayed). Otherwise `401`.
+- **Data:** prefetch first. A missing key is fetched from `fhirServer` with `fhirAuthorization`, but only from servers on an allowed list, and paging links are followed only on the same server (ADR-009).
+- **order-sign:** reads `context.draftOrders`, reviews the medications with and without the drafts, and makes a card only for findings that the drafts add (ADR-008). Suggestions are CDS Hooks 2.0 actions: `delete` with `resourceId: ["MedicationRequest/{id}"]`, and `create` of an acetaminophen order for an NSAID.
+- **patient-view:** one information card when CKD criteria are met but CKD is not on the problem list, with a `create` action for a `Condition` (SNOMED CT code for the G stage, category `problem-list-item`).
+- **Fail open:** any error, or no answer within the time budget, returns `{ "cards": [] }`.
+- `POST /cds-services/{id}/feedback` counts accepted and overridden cards per rule, with the override reason code (no free text, which could hold patient data). `GET /feedback-summary` shows the counts. Kept in memory: a deployment would send them to its metrics system.
 
 ### `population/`: SMART Backend Services
 - Registers a JWKS. Requests a token with a signed JWT client assertion (RS384) and `system/*.rs` scopes.
@@ -117,6 +122,16 @@ flowchart TB
 **Decision.** About 100 lines of React that draw the SVG directly, styled only by CSS classes in the app's stylesheet.
 **Consequences.** No dependency, and full control of the accessible name, description and point links. A second, interactive chart (zoom, tooltips) would be the point to reconsider.
 
+### ADR-008: order-sign shows only what the order changes
+**Context.** A patient with CKD G4 who already takes an NSAID would get the same NSAID warning at every signature of any drug, which is how alert fatigue starts. But a new order can also make an existing medication unsafe: a diuretic that completes a "triple whammy" with an NSAID already taken.
+**Decision.** Review the medications twice, without and with the draft orders, and make cards only for findings that appear with the drafts. Findings that need no change never make a card.
+**Consequences.** A statin for Mr. Mensah raises nothing; naproxen raises a warning; lisinopril and furosemide for Mrs. Owusu raise a card about her existing naproxen. Existing problems are the dashboard's job, not the signing moment's.
+
+### ADR-009: Fetch only from allowed FHIR servers
+**Context.** CDS Hooks lets a client send `fhirServer` and a token so the service can fetch what was not prefetched. Fetching any URL a caller names would let anyone use the service to send requests inside its network.
+**Decision.** Fetch only from servers on `CDS_ALLOWED_FHIR_SERVERS`, follow paging only on that server, and otherwise answer without cards.
+**Consequences.** EHRs that prefetch (the norm) are unaffected. A new EHR's FHIR base URL is added to the configuration with its issuer.
+
 ---
 
 ## Environments
@@ -140,7 +155,7 @@ Vendor quirks are recorded in `docs/vendor-notes.md`. In interviews, these notes
 - Access tokens in `sessionStorage` (per tab, cleared on close), never `localStorage`. No PHI in logs or analytics.
 - Read-only SMART v2 scopes for exactly the resources shown.
 - A Content-Security-Policy in the built pages (scripts from the app only). Hosting should also send it as a header, with `frame-ancestors` for EHRs that embed the app.
-- CDS service: validates the EHR's **JWT bearer** on hook calls (issuer allow-list, `jku`/JWKS verification) as required by CDS Hooks 2.0.
+- CDS service: verifies the EHR's **JWT** on every hook and feedback call as CDS Hooks 2.0 requires (trusted issuers with their JWKS URLs, audience, age, replay). `CDS_ALLOW_UNAUTHENTICATED` exists for local development only. Fetches only from allowed FHIR servers (ADR-009), and logs no patient data.
 - Backend Services: private key in a secret store (never committed), short-lived tokens, `system/` scopes limited to read.
 - CSP headers on the SPA. Dependencies scanned in CI.
 
@@ -169,7 +184,9 @@ Vendor quirks are recorded in `docs/vendor-notes.md`. In interviews, these notes
 
 - Rules are illustrative and incomplete. There is no paediatric dosing and no dialysis-specific logic.
 - CrCl calculation depends on a recent weight being available, and uses actual body weight, which overestimates clearance in obesity.
-- Drug rules match RxNorm **ingredient** codes. Product-level codes (for example "metformin 500 mg oral tablet"), which EHRs often send, are not yet mapped to their ingredients.
+- Ingredients are found from RxNorm ingredient codes, or by ingredient name in the medication's coding display or text, which covers product-level codes ("Naproxen 500 MG Oral Tablet") and combinations. RxNorm's own relationships (RxNav) would be more complete.
+- The public CDS Hooks Sandbox signs its calls, but the key URL it names returns 404, so its calls can only be accepted unverified (development mode).
+- CDS feedback counts are in memory and reset on restart.
 - `medicationReference` is not resolved, so those medications get no rule.
 - Only final, amended or corrected results are used by the rules; preliminary results show in the table but are not staged.
 - Sandbox data varies by vendor, and some write operations are not permitted.

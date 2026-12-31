@@ -4,7 +4,7 @@
 
 **A clinician-facing app that runs inside the EHR, shows a patient's kidney function at a glance, and warns the prescriber *before* they sign a medication that is unsafe for that patient's kidneys.**
 
-> **Status: Milestone 2 of 6 complete.** The Kidney Dashboard launches from an EHR (or on its own), signs in with PKCE, and shows the patient's KDIGO stage, an eGFR trend chart, a diagnosis check and a medication review, all from one shared, tested rules package. It runs against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
+> **Status: Milestone 3 of 6 complete.** The Kidney Dashboard launches from an EHR (or on its own), signs in with PKCE, and shows the patient's KDIGO stage, an eGFR trend chart, a diagnosis check and a medication review. A CDS Hooks service gives the same advice as cards when an order is signed or a chart is opened. Both use one shared, tested rules package. It runs against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
 
 ---
 
@@ -192,7 +192,7 @@ docker compose up -d --build    # FHIR server + demo patients + SMART launcher +
 | Kidney Dashboard (app) | http://localhost:5173/launch |
 | SMART launcher (plays the EHR) | http://localhost:9090 |
 | Local FHIR server | http://localhost:8090/fhir |
-| CDS Hooks discovery | *Milestone 3* |
+| CDS Hooks service (discovery) | http://localhost:8091/cds-services |
 
 Ports differ from the [HL7 v2 pipeline](https://github.com/EddyKaggia/hl7v2-to-fhir-pipeline) project's stack, so both can run at once.
 
@@ -204,6 +204,8 @@ Ports differ from the [HL7 v2 pipeline](https://github.com/EddyKaggia/hl7v2-to-f
 **Or on its own (standalone launch):** open http://localhost:5173/launch and choose a FHIR server: the local SMART launcher, the public SMART Health IT sandbox, or the local FHIR server without sign-in (development).
 
 The four demo patients, and what each one tests, are described in [fhir-data/README.md](fhir-data/README.md).
+
+**Try the CDS Hooks service:** with curl, or in the public [CDS Hooks Sandbox](https://sandbox.cds-hooks.org) pointed at the local FHIR server and service. Both are described in [cds-service/README.md](cds-service/README.md).
 
 **Develop and test the app:**
 
@@ -248,7 +250,7 @@ If you have 10 minutes as a reviewer:
 **Core (enough to show and to discuss in an interview)**
 - [x] **Milestone 1: Foundations.** Monorepo, HAPI FHIR with curated demo patients and a SMART launcher in Docker, EHR and standalone launch reading `Patient` and `Observation`.
 - [x] **Milestone 2: Kidney Dashboard.** Shared `rules/` package (CKD-EPI 2021, Cockcroft-Gault, KDIGO staging with the 3-month chronicity rule, metformin, NSAID and gabapentin rules), eGFR trend chart, diagnosis check, medication review and handover summary.
-- [ ] **Milestone 3: CDS Hooks.** `order-sign` and `patient-view` services, tested in the CDS Hooks Sandbox.
+- [x] **Milestone 3: CDS Hooks.** `order-sign` and `patient-view` services on the shared rules, with suggestions (remove, replace with acetaminophen, add CKD to the problem list), JWT verification of the EHR, prefetch with a guarded fallback, failing open, and feedback counts per rule. Discovery and `patient-view` run in the public CDS Hooks Sandbox.
 - [ ] **Milestone 4: Real sandboxes.** EHR launch against Epic and Oracle Health sandboxes.
 
 **Stretch (adds depth for senior / architect roles)**

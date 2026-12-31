@@ -104,7 +104,7 @@ Clinicians override most medication alerts because there are too many. This proj
 | **Interrupt only for hard stops** | Only contraindications produce a critical card. Dose guidance is informational. |
 | **Be specific** | Every card shows the patient's actual eGFR or CrCl and the threshold that was crossed. |
 | **Be actionable** | Cards offer one-click actions (remove, swap, open dashboard), not just text. |
-| **Don't repeat yourself** | The same advice for the same order is not shown again within a session. |
+| **Don't repeat yourself** | At signing, a card appears only for what the new order changes. A problem that was already there (an NSAID the patient already takes) is shown on the dashboard, not at every signature. |
 | **Measure it** | Accept and override decisions are recorded (CDS Hooks feedback) so noisy rules can be found and fixed. |
 
 ---
