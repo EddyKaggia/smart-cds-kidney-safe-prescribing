@@ -99,7 +99,12 @@ flowchart TB
 
 ### ADR-005: Static hosting for the app
 **Decision.** The SMART app is a static SPA (it can be hosted on GitHub Pages) with no backend-for-frontend.
-**Consequences.** Free to host, and tokens stay in memory only (never `localStorage`). A production version would consider a BFF for confidential-client flows.
+**Consequences.** Free to host. Tokens are kept in `sessionStorage` by the SMART client: per browser tab and cleared when the tab closes, never `localStorage`. They cannot be held in memory only, because the authorisation redirect reloads the page. A production version would consider a backend-for-frontend, so tokens never reach the browser.
+
+### ADR-006: Curated demo patients instead of generated ones
+**Context.** Synthea generates realistic populations, but each patient's kidney story is random, and tests need to know exactly what a patient shows (an eGFR crossing 30, an AKI that recovers).
+**Decision.** Four hand-curated patients, one per behaviour to test, with creatinine solved from eGFR by CKD-EPI 2021 so the two always agree. See [fhir-data/README.md](../fhir-data/README.md).
+**Consequences.** Demos and tests are predictable and reviewable. Synthea remains an option for load testing the population view.
 
 ---
 
@@ -107,8 +112,8 @@ flowchart TB
 
 | Environment | Purpose | Notes |
 |---|---|---|
-| **Local HAPI + Synthea** | Development, CI | Curated CKD demo patients in `fhir-data/` |
-| **SMART App Launcher** | Launch-flow testing | Simulates EHR launch and patient picker |
+| **Local HAPI** | Development, CI | Curated CKD demo patients in `fhir-data/` |
+| **SMART App Launcher** (Docker, in front of local HAPI) | Launch-flow testing | Simulates EHR launch, provider sign-in and patient picker. Its automatic encounter choice fails for servers with a base path, so choose an encounter |
 | **CDS Hooks Sandbox** | Hook testing | Points at the local `cds-service` |
 | **Epic on FHIR sandbox** | Real-vendor validation | Records vendor quirks (e.g. medication representation, category codes) |
 | **Oracle Health sandbox** | Real-vendor validation | Same as above |
@@ -120,8 +125,10 @@ Vendor quirks are recorded in `docs/vendor-notes.md`. In interviews, these notes
 
 ## Security
 
-- OAuth 2.0 Authorization Code + **PKCE**, public client, `state` checked.
-- Access tokens held in memory and cleared on tab close. No PHI in logs or analytics.
+- OAuth 2.0 Authorization Code + **PKCE** (S256, required), public client, `state` checked.
+- Access tokens in `sessionStorage` (per tab, cleared on close), never `localStorage`. No PHI in logs or analytics.
+- Read-only SMART v2 scopes for exactly the resources shown.
+- A Content-Security-Policy in the built pages (scripts from the app only). Hosting should also send it as a header, with `frame-ancestors` for EHRs that embed the app.
 - CDS service: validates the EHR's **JWT bearer** on hook calls (issuer allow-list, `jku`/JWKS verification) as required by CDS Hooks 2.0.
 - Backend Services: private key in a secret store (never committed), short-lived tokens, `system/` scopes limited to read.
 - CSP headers on the SPA. Dependencies scanned in CI.
@@ -141,7 +148,7 @@ Vendor quirks are recorded in `docs/vendor-notes.md`. In interviews, these notes
 |---|---|---|
 | Unit | Rules, staging boundaries, CKD-EPI 2021 calculation | Vitest |
 | Contract | CDS Hooks request/response against spec examples | Vitest + JSON Schema |
-| Integration | App and CDS service against HAPI with Synthea patients | Playwright, Docker Compose |
+| Integration | App and CDS service against HAPI with the curated demo patients | Playwright, Docker Compose |
 | Conformance | SMART launch, US Core reads | Inferno |
 | Clinical review | Each rule's thresholds and citation reviewed | `rules/REVIEW.md` checklist |
 

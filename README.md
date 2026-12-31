@@ -2,7 +2,7 @@
 
 **A clinician-facing app that runs inside the EHR, shows a patient's kidney function at a glance, and warns the prescriber *before* they sign a medication that is unsafe for that patient's kidneys.**
 
-> **Status: in active development.** This README describes the target design. The [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
+> **Status: Milestone 1 of 6 complete.** The SMART app launches from an EHR (or on its own), signs in with PKCE and shows the patient and their kidney results, against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
 
 ---
 
@@ -167,8 +167,8 @@ flowchart LR
 | SMART app | React, TypeScript, Vite, `fhirclient` (SMART JS client), Recharts |
 | CDS Hooks service | Node.js, TypeScript, Fastify |
 | Shared rules | TypeScript package with unit tests (Vitest) |
-| Local FHIR server | **HAPI FHIR** (Docker), loaded with **Synthea** patients |
-| Testing tools | **SMART App Launcher**, **CDS Hooks Sandbox**, **Inferno** |
+| Local FHIR server | **HAPI FHIR** (Docker), loaded with curated synthetic demo patients |
+| Testing tools | **SMART App Launcher** (Docker), **CDS Hooks Sandbox**, **Inferno** |
 | Real EHR sandboxes | **Epic on FHIR** and **Oracle Health** developer sandboxes (free sign-up) |
 | Infrastructure | Docker Compose, GitHub Actions; static hosting for the app (e.g. GitHub Pages) |
 
@@ -176,24 +176,40 @@ flowchart LR
 
 ## Quick start
 
-> *These commands will work once Milestone 1 is complete (see Roadmap).*
+**Requirements:** Docker Desktop. To develop the app, Node.js 22.
 
 ```bash
 git clone https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing.git
 cd smart-cds-kidney-safe-prescribing
-docker compose up -d     # HAPI FHIR + Synthea data + CDS service + app
+docker compose up -d --build    # FHIR server + demo patients + SMART launcher + app
+# The FHIR server needs about a minute on first start; the demo patients load when it is ready.
 ```
 
 | Service | URL |
 |---|---|
-| Kidney Dashboard (app) | http://localhost:5173 |
-| CDS Hooks discovery | http://localhost:3001/cds-services |
-| Local FHIR server | http://localhost:8080/fhir |
+| Kidney Dashboard (app) | http://localhost:5173/launch |
+| SMART launcher (plays the EHR) | http://localhost:9090 |
+| Local FHIR server | http://localhost:8090/fhir |
+| CDS Hooks discovery | *Milestone 3* |
 
-**To try it as if launched from an EHR:**
-1. Open the [SMART App Launcher](https://launch.smarthealthit.org).
-2. Set the app launch URL to `http://localhost:5173/launch`.
-3. Pick a patient with CKD (pre-selected IDs are listed in `docs/demo-patients.md`) and launch.
+Ports differ from the [HL7 v2 pipeline](https://github.com/EddyKaggia/hl7v2-to-fhir-pipeline) project's stack, so both can run at once.
+
+**To launch it as an EHR would (SMART EHR launch):**
+1. Open the SMART launcher at http://localhost:9090.
+2. Set the app's launch URL to `http://localhost:5173/launch`.
+3. Choose a patient (Daniel Mensah is the README's story), a provider and an **encounter**, then launch. The app opens on that patient after a sign-in with PKCE.
+
+**Or on its own (standalone launch):** open http://localhost:5173/launch and choose a FHIR server: the local SMART launcher, the public SMART Health IT sandbox, or the local FHIR server without sign-in (development).
+
+The four demo patients, and what each one tests, are described in [fhir-data/README.md](fhir-data/README.md).
+
+**Develop and test the app:**
+
+```bash
+npm install
+npm run dev          # app with hot reload on http://localhost:5173 (stop the app container first)
+npm test             # unit and component tests
+```
 
 ---
 
@@ -205,7 +221,7 @@ smart-cds-kidney-safe-prescribing/
 ├── cds-service/         # Node.js CDS Hooks service
 ├── rules/               # shared clinical rules + ValueSets (single source of truth)
 ├── population/          # Backend Services population job + admin view
-├── fhir-data/           # Synthea config and curated demo patients
+├── fhir-data/           # curated demo patients and their loader
 ├── docs/                # clinical guide, architecture, glossary
 └── docker-compose.yml
 ```
@@ -227,7 +243,7 @@ If you have 10 minutes as a reviewer:
 ## Roadmap
 
 **Core (enough to show and to discuss in an interview)**
-- [ ] **Milestone 1: Foundations.** Monorepo, HAPI FHIR + Synthea in Docker, SMART standalone launch reading `Patient` and `Observation`.
+- [x] **Milestone 1: Foundations.** Monorepo, HAPI FHIR with curated demo patients and a SMART launcher in Docker, EHR and standalone launch reading `Patient` and `Observation`.
 - [ ] **Milestone 2: Kidney Dashboard.** eGFR chart, KDIGO staging, medication review list.
 - [ ] **Milestone 3: CDS Hooks.** `order-sign` and `patient-view` services, tested in the CDS Hooks Sandbox.
 - [ ] **Milestone 4: Real sandboxes.** EHR launch against Epic and Oracle Health sandboxes.
@@ -240,7 +256,7 @@ If you have 10 minutes as a reviewer:
 
 ## Safety and data
 
-- **Synthetic data only.** Patients are generated with Synthea or provided by vendor sandboxes.
+- **Synthetic data only.** The demo patients are hand-curated; vendor sandboxes provide their own synthetic patients.
 - **Not for clinical use.** The rules are illustrative and based on published guidance, but they have not been through clinical safety assessment and must not be used for real patient care.
 - Each rule cites its source so it can be reviewed.
 

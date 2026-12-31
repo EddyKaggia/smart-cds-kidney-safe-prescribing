@@ -1,0 +1,44 @@
+# Demo patients
+
+Four curated, **synthetic** patients, each built to exercise one part of the kidney logic. They
+are loaded into the local FHIR server by `load.sh` on every `docker compose up` (transactions of
+PUTs with fixed IDs, so reloading changes nothing).
+
+Every resource carries the tag
+`https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing|kidney-demo`, which the app's
+development launch uses to list them.
+
+| Patient (ID) | Story | What it tests |
+|---|---|---|
+| **Mr. Daniel Mensah**, 71 (`kidney-mensah`) | Type 2 diabetes and hypertension. eGFR falls from 52 to 24 over 18 months (CKD G4), uACR 62 → 110 mg/g (A2). CKD is **not** on his problem list. On metformin, ibuprofen as needed, lisinopril and furosemide | The README's clinical story: staging G4 A2, "CKD not on problem list", metformin contraindicated below 30, NSAID with an ACE inhibitor and a diuretic ("triple whammy") |
+| **Mrs. Grace Owusu**, 64 (`kidney-owusu`) | Normal kidney function (eGFR ~80), then one admission with urinary sepsis: eGFR 28 on 10 Nov 2026, recovering to 76 by 5 Dec. Takes naproxen for knee osteoarthritis | **Chronicity:** an acute kidney injury must not be labelled CKD. A prescribing check uses the *current* value |
+| **Mr. Tomas Silva**, 58 (`kidney-silva`) | The lab reports creatinine only, no eGFR: 1.55, 1.62, 1.70 mg/dL over 9 months. Weight 95 kg. On gabapentin | eGFR recalculated with CKD-EPI 2021 (about 52, 49, 46: G3a, persistent). Gabapentin is dosed by **creatinine clearance** (Cockcroft-Gault), not eGFR |
+| **Ms. Aisha Rahman**, 45 (`kidney-rahman`) | Type 2 diabetes, normal kidney function (eGFR 96–101), uACR 12 mg/g. On metformin | No false alarms: metformin is fine here |
+
+Three practitioners (`kidney-dr-brooks`, `kidney-dr-reyes`, `kidney-dr-natarajan`) prescribe
+the medications and are the users for an EHR launch, since `openid fhirUser` needs a signed-in
+user. Each patient has at least one encounter.
+
+## How the values were chosen
+
+- Where both are present, creatinine and eGFR agree: each creatinine was solved from its eGFR
+  with the CKD-EPI 2021 (race-free) equation at the patient's age on the day, and reproduces it
+  to within 0.5 mL/min/1.73m².
+- Codes: LOINC for labs (`98979-8` eGFR CKD-EPI 2021, `2160-0` creatinine, `9318-7` uACR,
+  `2823-3` potassium, `29463-7` body weight), SNOMED CT for conditions, RxNorm **ingredient**
+  codes for medications (for example `6809` metformin). Real EHRs often send product-level RxNorm
+  codes; the rules will need to map those to ingredients.
+- Units are UCUM. Creatinine is in mg/dL and uACR in mg/g, as US labs report them.
+
+## Launching as a demo patient
+
+**From the local SMART launcher (EHR launch).** Open <http://localhost:9090>, set the app's
+launch URL to `http://localhost:5173/launch`, choose a patient, a provider and an **encounter**,
+and launch.
+
+Choose a specific encounter or "None". The launcher's automatic encounter choice fails against
+this server: it builds the lookup URL with a leading slash, which drops the FHIR server's `/fhir`
+path (smart-launcher-v2, `getFirstEncounterId`).
+
+**Without sign-in (development).** Open <http://localhost:5173/launch>, choose "Local FHIR
+server (development)" and a patient.
