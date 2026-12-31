@@ -1,5 +1,7 @@
 # Kidney-Safe Prescribing: SMART on FHIR + CDS Hooks
 
+[![CI](https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing/actions/workflows/ci.yml)
+
 **A clinician-facing app that runs inside the EHR, shows a patient's kidney function at a glance, and warns the prescriber *before* they sign a medication that is unsafe for that patient's kidneys.**
 
 > **Status: Milestone 1 of 6 complete.** The SMART app launches from an EHR (or on its own), signs in with PKCE and shows the patient and their kidney results, against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
