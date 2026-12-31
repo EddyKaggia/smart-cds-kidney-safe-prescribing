@@ -1,4 +1,5 @@
-import { LOINC, QUERY_LAB_CODES, TABLE_LAB_KINDS, labCodeOf, type LabCode } from "./codes";
+import { activeMedicationSearch, labSearch, problemListSearch } from "@kidney/rules";
+import { TABLE_LAB_KINDS, labCodeOf, type LabCode } from "./codes";
 import type { FhirSource } from "./source";
 
 export interface LabResult {
@@ -16,20 +17,13 @@ export interface LabResult {
 const enc = encodeURIComponent;
 
 /** Every result the rules use, in one search (US Core: patient + code). */
-export function labQuery(patientId: string): string {
-  const codes = QUERY_LAB_CODES.map((c) => `${LOINC}|${c.code}`).join(",");
-  return `Observation?patient=${enc(patientId)}&code=${enc(codes)}&_sort=-date&_count=100`;
-}
+export const labQuery = (patientId: string) => labSearch(enc(patientId));
 
-/** The problem list (US Core: patient + category). The rules keep only active entries. */
-export function problemListQuery(patientId: string): string {
-  return `Condition?patient=${enc(patientId)}&category=problem-list-item&_count=100`;
-}
+/** The problem list (US Core: patient + category). */
+export const problemListQuery = (patientId: string) => problemListSearch(enc(patientId));
 
 /** Active prescriptions (US Core: patient + status). */
-export function medicationQuery(patientId: string): string {
-  return `MedicationRequest?patient=${enc(patientId)}&status=active&_count=100`;
-}
+export const medicationQuery = (patientId: string) => activeMedicationSearch(enc(patientId));
 
 export function toLabResult(observation: fhir4.Observation): LabResult | undefined {
   const lab = labCodeOf(observation.code);

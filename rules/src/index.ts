@@ -9,4 +9,6 @@ export * from "./facts";
 export * from "./ckd-stage";
 export * from "./drug-rules";
 export * from "./summary";
+export * from "./searches";
+export { RULES_VERSION } from "./version";
 export { formatDate, formatMonth, daysBetween } from "./format";
