@@ -1,12 +1,13 @@
 {
   "name": "smart-cds-kidney-safe-prescribing",
   "private": true,
-  "description": "Kidney-safe prescribing: a SMART on FHIR app and a CDS Hooks service sharing one rules package",
+  "description": "Kidney-safe prescribing: a SMART on FHIR app, a CDS Hooks service and a Backend Services population job sharing one rules package",
   "license": "MIT",
   "workspaces": [
     "rules",
     "app",
-    "cds-service"
+    "cds-service",
+    "population"
   ],
   "engines": {
     "node": ">=22"
@@ -16,6 +17,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "dev:cds": "npm run dev -w cds-service"
+    "dev:cds": "npm run dev -w cds-service",
+    "dev:population": "npm run dev -w population"
   }
 }

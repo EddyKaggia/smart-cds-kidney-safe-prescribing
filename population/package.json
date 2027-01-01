@@ -1,0 +1,29 @@
+{
+  "name": "@kidney/population",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SMART Backend Services job: the pharmacist's review list of patients at CKD G3b or worse on a flagged medication",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "esbuild src/main.ts src/keygen.ts --bundle --platform=node --target=node22 --format=esm --outdir=dist --external:fastify --external:@fastify/cors --external:jose",
+    "start": "node dist/main.js",
+    "keygen": "tsx src/keygen.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/fhir": "^0.0.44",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@kidney/rules": "*",
+    "fastify": "^5.12.10",
+    "jose": "^6.3.1"
+  }
+}
