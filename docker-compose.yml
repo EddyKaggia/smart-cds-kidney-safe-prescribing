@@ -8,6 +8,10 @@ services:
     image: hapiproject/hapi:v9.0.0-1
     environment:
       hapi.fhir.fhir_version: R4
+      # In-memory database, reloaded from fhir-data/ on every start. DB_CLOSE_DELAY=-1 keeps it
+      # while the server runs: without it, H2 drops an in-memory database once its last
+      # connection closes, and the connection pool closes idle connections (after ~12 hours).
+      spring.datasource.url: jdbc:h2:mem:test_mem;DB_CLOSE_DELAY=-1
     ports:
       - "127.0.0.1:${FHIR_HOST_PORT:-8090}:8080"   # localhost only: no authentication
 
