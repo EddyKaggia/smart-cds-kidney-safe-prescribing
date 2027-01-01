@@ -1,4 +1,5 @@
 import type { LabResult } from "../fhir/queries";
+import { DataTable } from "./DataTable";
 
 function formatDate(iso: string | undefined): string {
   if (!iso) return "Date unknown";
@@ -18,8 +19,7 @@ export function RenalLabTable({ results }: { results: LabResult[] }) {
     return <p className="empty">No eGFR, creatinine, urine albumin or potassium results for this patient.</p>;
   }
   return (
-    <table className="labs">
-      <caption>Kidney function results</caption>
+    <DataTable className="labs" caption="Kidney function results">
       <thead>
         <tr><th scope="col">Date</th><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Status</th></tr>
       </thead>
@@ -33,6 +33,6 @@ export function RenalLabTable({ results }: { results: LabResult[] }) {
           </tr>
         ))}
       </tbody>
-    </table>
+    </DataTable>
   );
 }

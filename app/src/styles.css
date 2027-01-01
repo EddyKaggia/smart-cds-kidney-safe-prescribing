@@ -12,6 +12,7 @@ body { margin: 0; }
 .patient-banner dl div { display: flex; gap: 0.35rem; }
 .patient-banner dt { color: #57606a; }
 .patient-banner dd { margin: 0; font-weight: 600; }
+.table-scroll { overflow-x: auto; }
 table.labs { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; }
 table.labs caption { text-align: left; font-weight: 600; padding: 0 0 0.5rem; }
 table.labs th, table.labs td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #eaeef2; }
@@ -28,7 +29,7 @@ table.labs td.value { font-variant-numeric: tabular-nums; font-weight: 600; }
 .panel { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
 .panel h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
 .panel h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }
-.dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 1.25rem; }
+.dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 0 1.25rem; }
 .muted { color: #57606a; margin: 0.15rem 0; }
 .stage-row { display: flex; gap: 1rem; align-items: center; }
 .stage-row p { margin: 0; }

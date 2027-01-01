@@ -75,7 +75,7 @@ it("shows the patient, CKD stage, diagnosis check, medication review, chart and 
   expect(within(items[0]!).getByText("Contraindicated: eGFR 24 (below 30)")).toBeInTheDocument();
   expect(within(items[1]!).getByText("No kidney rule")).toBeInTheDocument();
 
-  expect(screen.getByRole("img", { name: /eGFR over time/ })).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: /eGFR over time/ })).toBeInTheDocument();
   expect(screen.getByRole("table", { name: "Kidney function results" })).toBeInTheDocument();
   expect(screen.getByText("24 mL/min/1.73m2")).toBeInTheDocument();
   expect(screen.getByText(/Data from http:\/\/fhir.test\/fhir/)).toBeInTheDocument();

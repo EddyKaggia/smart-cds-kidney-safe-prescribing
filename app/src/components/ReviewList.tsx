@@ -1,6 +1,7 @@
 import { formatDate } from "@kidney/rules";
 import { useCallback, useEffect, useState } from "react";
 import type { PopulationApi, ReviewListResponse, ReviewListRow } from "../population/api";
+import { DataTable } from "./DataTable";
 
 /** Colour is never the only signal: each indicator has a text label too. */
 const LABEL: Record<string, string> = { critical: "Contraindicated", warning: "Review" };
@@ -57,13 +58,12 @@ export function ReviewList({ api, pollMs = 2000 }: Props) {
       {data && !list && !data.status.lastError && <p className="empty">No list yet: the first update is running.</p>}
       {list && list.rows.length === 0 && <p className="empty">No patients need review.</p>}
       {list && list.rows.length > 0 && (
-        <table className="labs review">
-          <caption>{list.rows.length === 1 ? "1 patient" : `${list.rows.length} patients`}, most urgent first</caption>
+        <DataTable className="labs review" caption={`${list.rows.length === 1 ? "1 patient" : `${list.rows.length} patients`}, most urgent first`}>
           <thead>
             <tr><th scope="col">Patient</th><th scope="col">Stage</th><th scope="col">Latest eGFR</th><th scope="col">Medications to review</th></tr>
           </thead>
           <tbody>{list.rows.map((row) => <Row key={row.patientId} row={row} />)}</tbody>
-        </table>
+        </DataTable>
       )}
     </main>
   );

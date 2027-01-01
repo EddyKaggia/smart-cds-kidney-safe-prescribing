@@ -51,7 +51,7 @@ export function EgfrChart({ points }: { points: readonly EgfrPoint[] }) {
     <section className="panel" aria-labelledby="trend-heading">
       <h2 id="trend-heading">Kidney function trend</h2>
       <figure className="egfr-chart">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby="egfr-chart-title" aria-describedby="egfr-chart-desc">
+        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-labelledby="egfr-chart-title" aria-describedby="egfr-chart-desc">
           <title id="egfr-chart-title">eGFR over time, with CKD stage bands</title>
           <desc id="egfr-chart-desc">{description}</desc>
           {bands.map((b) => (
