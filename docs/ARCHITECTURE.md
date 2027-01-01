@@ -144,6 +144,11 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 **Decision.** The service serves its public key at `/.well-known/jwks.json` and is registered with that URL. Locally, the SMART launcher fetches it from the service on the Compose network to check each assertion.
 **Consequences.** Keys rotate by publishing the new key alongside the old, with no change at the EHR. The JWKS URL must be reachable from the EHR's authorisation server; where it cannot be, the key printed by `npm run keygen` is registered instead.
 
+### ADR-012: Conformance against Inferno's client suites, in CI
+**Context.** The SMART launcher used for development is forgiving: for example, its FHIR proxy does not require the access token. Passing against it shows that the flow works, not that each request follows the specification.
+**Decision.** Both SMART clients are tested against the ONC Inferno SMART App Launch test kit's client suites (STU 2.2), in which Inferno plays the EHR and checks each request. The test kit is pinned by commit. Playwright drives the runs through Inferno's REST API and acts as the user. Every test must pass. A gateway supplies what Inferno lacks for a browser client (CORS preflight) and what the suite requires of the app (HTTPS), without changing any request Inferno checks.
+**Consequences.** Conformance is checked on every push, and the runs have already caught a bug (parallel searches each requesting a token). The CI job takes several minutes, mostly building Inferno's image. The gateway is test-only code that a real EHR does not need.
+
 ---
 
 ## Environments
@@ -155,7 +160,7 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 | **CDS Hooks Sandbox** | Hook testing | Points at the local `cds-service` |
 | **Epic on FHIR sandbox** | Real-vendor validation | Records vendor quirks (e.g. medication representation, category codes) |
 | **Oracle Health sandbox** | Real-vendor validation | Same as above |
-| **Inferno** | Conformance | SMART App Launch test kit runs in CI where possible |
+| **Inferno** (Docker) | Conformance | SMART App Launch client suites (STU 2.2) run in CI against both SMART clients. See [conformance/inferno/](../conformance/inferno/README.md) |
 
 Vendor quirks are recorded in [vendor-notes.md](vendor-notes.md). The hosted copy of the app for vendor registration is published to GitHub Pages by `.github/workflows/pages.yml`. In interviews, these notes often show real hands-on experience more clearly than the code does.
 
@@ -187,8 +192,9 @@ Vendor quirks are recorded in [vendor-notes.md](vendor-notes.md). The hosted cop
 |---|---|---|
 | Unit | Rules, staging boundaries, CKD-EPI 2021 calculation | Vitest |
 | Contract | CDS Hooks request/response against spec examples | Vitest + JSON Schema |
-| Integration | App and CDS service against HAPI with the curated demo patients | Playwright, Docker Compose |
-| Conformance | SMART launch, US Core reads | Inferno |
+| End to end | The whole Docker stack: an EHR launch from the SMART launcher to Mr. Mensah's dashboard, an `order-sign` card for naproxen, the review list | Playwright, Docker Compose (`e2e/stack/`, in CI) |
+| Accessibility | axe-core with the WCAG 2.2 A and AA rules on every page, in light and dark mode; reflow at 320 px; keyboard use | Playwright + axe-core ([ACCESSIBILITY.md](ACCESSIBILITY.md)) |
+| Conformance | The dashboard as a SMART public client (EHR launch, PKCE) and the population service as a Backend Services client, with Inferno playing the EHR | Inferno SMART App Launch test kit (`conformance/inferno/`, in CI) |
 | Clinical review | Each rule's thresholds and citation reviewed | `rules/REVIEW.md` checklist |
 
 ---
@@ -205,3 +211,5 @@ Vendor quirks are recorded in [vendor-notes.md](vendor-notes.md). The hosted cop
 - A `medicationReference` to a contained Medication is read; one to a separate Medication resource is not fetched, so only its display text is matched.
 - Only final, amended or corrected results are used by the rules; preliminary results show in the table but are not staged.
 - Sandbox data varies by vendor, and some write operations are not permitted.
+- In the Inferno runs, a small gateway answers the browser's CORS preflights, which Inferno does not, and serves the app over HTTPS with a throwaway certificate (ADR-012). Inferno's mock FHIR server answers every search with the same bundle, so the conformance runs check the SMART flows, not the searches: those are covered by the unit tests and the end-to-end tests against HAPI.
+- No screen reader testing yet; see [ACCESSIBILITY.md](ACCESSIBILITY.md#not-checked-yet).

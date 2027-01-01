@@ -49,6 +49,7 @@ The list names patients, so this API belongs on an internal network, behind the 
 | `POP_PRIVATE_KEY_FILE` | | The private JWK from `npm run keygen` |
 | `POP_DEV_GENERATE_KEY` | `false` | Generate a throwaway key at startup. Local development only |
 | `POP_REFRESH_MINUTES` | `0` | Update every so many minutes (0: at startup and on request only) |
+| `POP_RUN_ON_START` | `true` | Build the list at startup. The Inferno conformance run turns this off, so that the token request happens inside the test session |
 | `POP_CONCURRENCY` | `4` | Patients checked at once |
 | `POP_FHIR_TIMEOUT_MS` | `10000` | Time limit for one request |
 | `POP_CORS_ORIGINS` | none | Origins allowed to call the API (the review list page) |
@@ -81,3 +82,5 @@ npm test -w population
 ```
 
 The tests run the whole job against a fake EHR, in memory: a token endpoint that verifies the client assertion as SMART requires (signature against the registered key, `iss`, `sub`, `aud`, `jti` replay, lifetime), and FHIR search over the six demo patients, with paging.
+
+The same job also runs against Inferno's SMART Backend Services client tests, which check the assertion and the token request independently of this code. See [conformance/inferno/](../conformance/inferno/README.md).
