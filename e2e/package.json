@@ -2,11 +2,12 @@
   "name": "@kidney/e2e",
   "private": true,
   "version": "0.1.0",
-  "description": "End-to-end and accessibility tests, against the running Docker stack",
+  "description": "End-to-end, accessibility and Inferno conformance tests, against the running Docker stacks",
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p .",
-    "e2e": "playwright test --project=stack"
+    "e2e": "playwright test --project=stack",
+    "inferno": "playwright test --project=inferno"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

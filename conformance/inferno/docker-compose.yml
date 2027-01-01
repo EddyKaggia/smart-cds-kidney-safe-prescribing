@@ -1,0 +1,70 @@
+# Inferno, the ONC/HL7 conformance test tool, with its SMART App Launch test kit, playing the
+# EHR for this project's two SMART clients: the Kidney Dashboard (public client, EHR launch)
+# and the population service (Backend Services). Built from a pinned commit of the official kit.
+# Used by run.sh, locally and in CI. Ports on 127.0.0.1 only. Synthetic data only.
+name: kidney-inferno
+
+x-inferno: &inferno
+  build:
+    # smart-app-launch-test-kit v1.0.3
+    context: https://github.com/inferno-framework/smart-app-launch-test-kit.git#980e54e4ed632b28267d797013399a8588772174
+  environment:
+    # The base of every URL Inferno hands out (FHIR base, token endpoint, launch links): the
+    # gateway, which the browser and the population client both reach as localhost:4567.
+    INFERNO_HOST: http://localhost:4567
+    REDIS_URL: redis://redis:6379/0
+    # The client suites validate no resources, so no validator service is run.
+    VALIDATOR_URL: http://validator.invalid
+    FHIR_RESOURCE_VALIDATOR_URL: http://validator.invalid
+  volumes:
+    - inferno-data:/opt/inferno/data
+
+services:
+  inferno:
+    <<: *inferno
+    command: sh -c "bundle exec inferno migrate && bundle exec puma"
+    depends_on: [redis]
+
+  worker:
+    <<: *inferno
+    command: sh -c "sleep 10 && bundle exec sidekiq -r ./worker.rb"
+    depends_on: [redis, inferno]
+
+  redis:
+    image: redis:7.4-alpine
+
+  gateway:
+    image: nginx:1.29-alpine
+    volumes:
+      - ./gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./.tls:/etc/nginx/tls:ro   # throwaway certificate for localhost, made by run.sh
+    depends_on: [inferno, app]
+    ports:
+      - "127.0.0.1:4567:4567"   # Inferno (through the gateway)
+      - "127.0.0.1:5443:5443"   # the app under test, over HTTPS
+      - "127.0.0.1:8096:8092"   # the population client's API, to start its job
+
+  population:
+    # The Backend Services client under test. It shares the gateway's network, so Inferno is at
+    # localhost:4567 for it too, and Inferno reaches its JWKS at http://gateway:8092.
+    build:
+      context: ../..
+      dockerfile: population/Dockerfile
+    network_mode: service:gateway
+    environment:
+      POP_FHIR_BASE_URL: http://localhost:4567/custom/smart_client_stu2_2/fhir
+      POP_CLIENT_ID: kidney-population
+      POP_DEV_GENERATE_KEY: "true"
+      POP_RUN_ON_START: "false"
+
+  app:
+    # The Kidney Dashboard under test, built with a CSP that lets it call Inferno. Served over
+    # HTTPS by the gateway, at https://localhost:5443.
+    build:
+      context: ../..
+      dockerfile: app/Dockerfile
+      args:
+        VITE_CSP_CONNECT_SRC: http://localhost:4567
+
+volumes:
+  inferno-data:

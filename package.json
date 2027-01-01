@@ -20,6 +20,7 @@
     "build": "npm run build --workspaces --if-present",
     "dev:cds": "npm run dev -w cds-service",
     "dev:population": "npm run dev -w population",
-    "e2e": "e2e/stack/run.sh"
+    "e2e": "e2e/stack/run.sh",
+    "inferno": "conformance/inferno/run.sh"
   }
 }
