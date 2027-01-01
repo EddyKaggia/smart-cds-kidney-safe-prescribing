@@ -20,8 +20,10 @@ it("launches against the SMART sandbox, where the user signs in and picks a pati
 
   await userEvent.click(screen.getByRole("button", { name: "Launch" }));
 
-  await waitFor(() => expect(onLaunch).toHaveBeenCalledWith(expect.objectContaining({ iss: "https://launch.smarthealthit.org/v/r4/fhir" })));
-  expect(noScopes).toHaveBeenCalledWith("https://launch.smarthealthit.org/v/r4/fhir");
+  // The sandbox refuses a standalone launch without launch options in the URL.
+  const iss = expect.stringMatching(/^https:\/\/launch\.smarthealthit\.org\/v\/r4\/sim\/[\w-]+\/fhir$/);
+  await waitFor(() => expect(onLaunch).toHaveBeenCalledWith(expect.objectContaining({ iss })));
+  expect(noScopes).toHaveBeenCalledWith(iss);
 });
 
 it("lists the demo patients on the local server and opens the one chosen", async () => {

@@ -18,6 +18,8 @@ All sandbox patients are the vendors' own test patients. No real patient data is
 | Resource scopes listed | Wildcards only (`patient/*.*`, **checked**) | None: set at registration (**checked**) | v1 `.read`; v2 `.crus`, not `.rs` (**checked**) |
 | Scope syntax the app uses | v2 (`.rs`) | v1 (`.read`), configurable | v1 (`.read`) |
 
+The SMART sandbox (and the local launcher, the same software) refuses a standalone launch at its plain FHIR URL ("Invalid launch options"). It reads a standalone launch's options from a `sim` segment in the URL (`/v/r4/sim/<options>/fhir`), so the app starts standalone launches there, and recognises EHR launches by the plain URL (`smartLauncherStandaloneUrl` in `app/src/config.ts`). **Checked** on 1 January 2027, against both.
+
 ---
 
 ## Scopes: why the app negotiates them

@@ -17,6 +17,25 @@ test("an EHR launch from the SMART launcher opens Mr. Mensah's kidney dashboard"
   expect(await page.evaluate(() => Object.keys(localStorage).length)).toBe(0);
 });
 
+test("a standalone launch signs in at the SMART launcher and lets the clinician pick the patient", async ({ page }) => {
+  await page.goto("/launch.html");
+  await page.getByRole("radio", { name: /Local SMART launcher/ }).check();
+  await page.getByRole("button", { name: "Launch" }).click();
+
+  // The launcher's screens, as an EHR's would be: the practitioner signs in, picks a patient,
+  // and approves the app's access.
+  await expect(page).toHaveURL(/localhost:9090\/provider-login/);
+  await page.getByRole("button", { name: "Login" }).click();
+  await expect(page).toHaveURL(/localhost:9090\/select-patient/);
+  await page.getByRole("row", { name: /Mr\. Daniel Kofi Mensah/ }).click();
+  await expect(page).toHaveURL(/localhost:9090\/authorize-app/);
+  await page.getByRole("button", { name: "Approve" }).click();
+
+  await expect(page).toHaveURL(/localhost:5173\/index\.html/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mr. Daniel Kofi Mensah");
+  await expect(page.getByLabel("Stage G4 A2")).toBeVisible();
+});
+
 test("signing naproxen for Mr. Mensah raises a CDS Hooks card with suggestions", async ({ request }) => {
   const response = await request.post(`${CDS}/cds-services/kidney-order-sign`, {
     data: {

@@ -46,9 +46,10 @@ export async function standaloneLaunchParams(
     if (!patientId) throw new Error("Choose a patient");
     return { fhirServiceUrl: server.url, patientId, redirectUri: redirectUri(launchPage) };
   }
-  const version = chooseScopeVersion(await discover(server.url), server.scopeVersion ?? "v2");
+  const iss = server.standaloneUrl ?? server.url;
+  const version = chooseScopeVersion(await discover(iss), server.scopeVersion ?? "v2");
   return {
-    iss: server.url,
+    iss,
     clientId: clientIdFor(server),
     scope: launchScopes("standalone", version),
     redirectUri: redirectUri(launchPage),

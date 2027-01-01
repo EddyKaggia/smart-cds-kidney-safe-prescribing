@@ -1,4 +1,4 @@
-import { clientIdFor, FHIR_SERVERS, serverForIss, standaloneServers, type FhirServerOption } from "./config";
+import { clientIdFor, FHIR_SERVERS, serverForIss, smartLauncherStandaloneUrl, standaloneServers, type FhirServerOption } from "./config";
 
 const ids = (servers: FhirServerOption[]) => servers.map((s) => s.id);
 const withEpicRegistered = FHIR_SERVERS.map((s) => (s.id === "epic-sandbox" ? { ...s, clientId: "epic-client-123" } : s));
@@ -29,5 +29,23 @@ describe("EHR launch", () => {
   it("uses the default client ID for an EHR it does not know", () => {
     expect(serverForIss("https://ehr.example/fhir")).toBeUndefined();
     expect(clientIdFor(undefined)).toBe("kidney-dashboard");
+  });
+});
+
+describe("SMART launcher", () => {
+  it("starts a standalone launch at a URL carrying its launch options: provider sign-in and patient picker, PKCE", () => {
+    const url = smartLauncherStandaloneUrl("https://launch.smarthealthit.org/v/r4/fhir");
+    const sim = /\/v\/r4\/sim\/([\w-]+)\/fhir$/.exec(url)![1]!;
+    const options = JSON.parse(atob(sim.replace(/-/g, "+").replace(/_/g, "/"))) as unknown[];
+    expect(options).toHaveLength(17);
+    expect(options[0]).toBe(2); // provider standalone launch
+    expect(options.slice(4, 6)).toEqual([0, 0]); // the user signs in and approves
+    expect(options[14]).toBe(0); // public client
+    expect(options[15]).toBe(1); // PKCE
+  });
+
+  it("still recognises the launcher's EHR launches by the plain FHIR URL", () => {
+    expect(serverForIss("https://launch.smarthealthit.org/v/r4/fhir")?.id).toBe("smart-sandbox");
+    expect(serverForIss("http://localhost:9090/v/r4/fhir")?.id).toBe("local-launcher");
   });
 });

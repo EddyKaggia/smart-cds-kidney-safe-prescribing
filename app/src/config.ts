@@ -29,9 +29,26 @@ export interface FhirServerOption {
   requiresRegistration?: boolean;
   /** Scope syntax when the server's SMART configuration does not say. Default v2. */
   scopeVersion?: ScopeVersion;
+  /** Where a standalone launch starts, if not at `url` (which EHR launches name as their `iss`). */
+  standaloneUrl?: string;
+}
+
+/**
+ * The SMART launcher (smart-launcher-v2, at launch.smarthealthit.org and in docker compose) reads
+ * its launch options from the launch handle in an EHR launch, and from a `sim` segment in the FHIR
+ * URL otherwise. A standalone launch without that segment is refused ("Invalid launch options").
+ * These options ask for a provider standalone launch, with the launcher's own sign-in and patient
+ * picker, for a public client with PKCE.
+ */
+export function smartLauncherStandaloneUrl(fhirUrl: string): string {
+  const options = [2, "", "", "", 0, 0, 0, "", "", "", "", "", "", "", 0, 1, ""];
+  const sim = btoa(JSON.stringify(options)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return fhirUrl.replace(/\/fhir\/?$/, `/sim/${sim}/fhir`);
 }
 
 const scopeVersion = (value: string | undefined): ScopeVersion | undefined => (value === "v1" || value === "v2" ? value : undefined);
+
+const LOCAL_LAUNCHER = env(import.meta.env.VITE_LOCAL_LAUNCHER_FHIR_URL) ?? "http://localhost:9090/v/r4/fhir";
 
 export const FHIR_SERVERS: FhirServerOption[] = [
   {
@@ -39,6 +56,7 @@ export const FHIR_SERVERS: FhirServerOption[] = [
     name: "SMART Health IT sandbox",
     description: "Public test server with synthetic patients. You sign in and pick a patient, as with a real EHR.",
     url: "https://launch.smarthealthit.org/v/r4/fhir",
+    standaloneUrl: smartLauncherStandaloneUrl("https://launch.smarthealthit.org/v/r4/fhir"),
     auth: "smart",
   },
   {
@@ -67,7 +85,8 @@ export const FHIR_SERVERS: FhirServerOption[] = [
     id: "local-launcher",
     name: "Local SMART launcher",
     description: "The SMART launcher from docker compose, in front of the local demo patients: sign-in and patient picker, as with an EHR.",
-    url: env(import.meta.env.VITE_LOCAL_LAUNCHER_FHIR_URL) ?? "http://localhost:9090/v/r4/fhir",
+    url: LOCAL_LAUNCHER,
+    standaloneUrl: smartLauncherStandaloneUrl(LOCAL_LAUNCHER),
     auth: "smart",
   },
   {

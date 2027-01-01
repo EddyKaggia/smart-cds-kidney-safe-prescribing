@@ -55,9 +55,15 @@ describe("standalone launch", () => {
   it("asks a SMART server to let the user pick a patient", async () => {
     const params = await standaloneLaunchParams("http://localhost:5173/launch", sandbox, undefined, listsNothing);
 
-    expect(params).toMatchObject({ iss: sandbox.url, pkceMode: "required" });
+    expect(params).toMatchObject({ iss: sandbox.standaloneUrl, pkceMode: "required" });
+    expect(sandbox.standaloneUrl).toMatch(/\/sim\/[\w-]+\/fhir$/);
     expect(params.scope).toMatch(/^launch\/patient openid fhirUser /);
     expect(params.launch).toBeUndefined();
+  });
+
+  it("starts at the server's own URL when it has no separate standalone URL", async () => {
+    const vendor = { ...sandbox, standaloneUrl: undefined, url: "https://ehr.example/fhir" };
+    expect(await standaloneLaunchParams("http://localhost:5173/launch", vendor, undefined, listsNothing)).toMatchObject({ iss: "https://ehr.example/fhir" });
   });
 
   it("opens an open development server directly on the chosen patient", async () => {
