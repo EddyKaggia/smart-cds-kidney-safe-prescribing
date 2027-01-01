@@ -1,0 +1,1048 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:patient-kidney-chen",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "kidney-chen",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "use": "usual",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MR",
+                  "display": "Medical record number"
+                }
+              ]
+            },
+            "system": "https://kidney-demo.example.org/mrn",
+            "value": "KD100005"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Chen",
+            "given": [
+              "Mei"
+            ],
+            "prefix": [
+              "Mrs."
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1948-05-22",
+        "address": [
+          {
+            "use": "home",
+            "line": [
+              "27 Walnut Street"
+            ],
+            "city": "Cincinnati",
+            "postalCode": "45202",
+            "country": "US"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/kidney-chen"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:encounter-kidney-chen-clinic-20260309",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "kidney-chen-clinic-20260309",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "text": "Diabetes review"
+          }
+        ],
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "Practitioner/kidney-dr-natarajan"
+            }
+          }
+        ],
+        "period": {
+          "start": "2026-03-09T08:30:00Z",
+          "end": "2026-03-09T09:00:00Z"
+        },
+        "reasonCode": [
+          {
+            "text": "Diabetes review"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Encounter/kidney-chen-clinic-20260309"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:encounter-kidney-chen-clinic-20261207",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "kidney-chen-clinic-20261207",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "text": "Diabetes and kidney review"
+          }
+        ],
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "Practitioner/kidney-dr-natarajan"
+            }
+          }
+        ],
+        "period": {
+          "start": "2026-12-07T08:30:00Z",
+          "end": "2026-12-07T09:00:00Z"
+        },
+        "reasonCode": [
+          {
+            "text": "Diabetes and kidney review"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Encounter/kidney-chen-clinic-20261207"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-egfr-20251006",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-egfr-20251006",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2025-10-06T09:00:00Z",
+        "issued": "2025-10-06T13:30:00Z",
+        "valueQuantity": {
+          "value": 43,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-egfr-20251006"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-creat-20251006",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-creat-20251006",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2025-10-06T09:00:00Z",
+        "issued": "2025-10-06T13:30:00Z",
+        "valueQuantity": {
+          "value": 1.28,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.59,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.04,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-creat-20251006"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-egfr-20260309",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-egfr-20260309",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-03-09T09:00:00Z",
+        "issued": "2026-03-09T13:30:00Z",
+        "valueQuantity": {
+          "value": 40,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-egfr-20260309"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-creat-20260309",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-creat-20260309",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-03-09T09:00:00Z",
+        "issued": "2026-03-09T13:30:00Z",
+        "valueQuantity": {
+          "value": 1.36,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.59,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.04,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-creat-20260309"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-egfr-20260817",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-egfr-20260817",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-08-17T09:00:00Z",
+        "issued": "2026-08-17T13:30:00Z",
+        "valueQuantity": {
+          "value": 38,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-egfr-20260817"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-creat-20260817",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-creat-20260817",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-08-17T09:00:00Z",
+        "issued": "2026-08-17T13:30:00Z",
+        "valueQuantity": {
+          "value": 1.42,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.59,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.04,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-creat-20260817"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-egfr-20261207",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-egfr-20261207",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)"
+            }
+          ],
+          "text": "eGFR"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-12-07T09:00:00Z",
+        "issued": "2026-12-07T13:30:00Z",
+        "valueQuantity": {
+          "value": 37,
+          "unit": "mL/min/1.73m2",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-egfr-20261207"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-creat-20261207",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-creat-20261207",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-12-07T09:00:00Z",
+        "issued": "2026-12-07T13:30:00Z",
+        "valueQuantity": {
+          "value": 1.45,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.59,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.04,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-creat-20261207"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-uacr-20260309",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-uacr-20260309",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9318-7",
+              "display": "Albumin/Creatinine [Mass Ratio] in Urine"
+            }
+          ],
+          "text": "Urine albumin/creatinine ratio"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-03-09T09:00:00Z",
+        "issued": "2026-03-09T13:30:00Z",
+        "valueQuantity": {
+          "value": 48,
+          "unit": "mg/g",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/g"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-uacr-20260309"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-uacr-20261207",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-uacr-20261207",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9318-7",
+              "display": "Albumin/Creatinine [Mass Ratio] in Urine"
+            }
+          ],
+          "text": "Urine albumin/creatinine ratio"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-12-07T09:00:00Z",
+        "issued": "2026-12-07T13:30:00Z",
+        "valueQuantity": {
+          "value": 52,
+          "unit": "mg/g",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/g"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-uacr-20261207"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:observation-kidney-chen-weight-20261207",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "kidney-chen-weight-20261207",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "29463-7",
+              "display": "Body weight"
+            }
+          ],
+          "text": "Body weight"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "effectiveDateTime": "2026-12-07T09:00:00Z",
+        "issued": "2026-12-07T13:30:00Z",
+        "valueQuantity": {
+          "value": 58,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/kidney-chen-weight-20261207"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:condition-kidney-chen-condition-1",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "kidney-chen-condition-1",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Diabetes mellitus type 2"
+            }
+          ],
+          "text": "Diabetes mellitus type 2"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "onsetDateTime": "2012-04-11"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/kidney-chen-condition-1"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:condition-kidney-chen-condition-2",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "kidney-chen-condition-2",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "700379002",
+              "display": "Chronic kidney disease stage 3B"
+            }
+          ],
+          "text": "Chronic kidney disease stage 3B"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "onsetDateTime": "2026-03-09"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/kidney-chen-condition-2"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:medicationrequest-kidney-chen-med-1",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "kidney-chen-med-1",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "community",
+                "display": "Community"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "6809",
+              "display": "metformin"
+            }
+          ],
+          "text": "Metformin 500 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "authoredOn": "2015-06-02",
+        "requester": {
+          "reference": "Practitioner/kidney-dr-natarajan",
+          "display": "Dr. Priya Natarajan"
+        },
+        "dosageInstruction": [
+          {
+            "text": "1000 mg by mouth twice daily"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/kidney-chen-med-1"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:medicationrequest-kidney-chen-med-2",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "kidney-chen-med-2",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing",
+              "code": "kidney-demo",
+              "display": "Curated kidney demo patient (synthetic)"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "community",
+                "display": "Community"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "83367",
+              "display": "atorvastatin"
+            }
+          ],
+          "text": "Atorvastatin 20 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/kidney-chen"
+        },
+        "authoredOn": "2014-01-20",
+        "requester": {
+          "reference": "Practitioner/kidney-dr-natarajan",
+          "display": "Dr. Priya Natarajan"
+        },
+        "dosageInstruction": [
+          {
+            "text": "20 mg by mouth at night"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/kidney-chen-med-2"
+      }
+    }
+  ]
+}

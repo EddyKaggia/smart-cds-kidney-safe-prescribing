@@ -205,7 +205,7 @@ Ports differ from the [HL7 v2 pipeline](https://github.com/EddyKaggia/hl7v2-to-f
 
 **On a real EHR sandbox (Epic, Oracle Health):** these need the app registered with the vendor and hosted at a public HTTPS address. The steps, and what differs between vendors, are in [docs/vendor-notes.md](docs/vendor-notes.md).
 
-The four demo patients, and what each one tests, are described in [fhir-data/README.md](fhir-data/README.md).
+The six demo patients, and what each one tests, are described in [fhir-data/README.md](fhir-data/README.md).
 
 **Try the CDS Hooks service:** with curl, or in the public [CDS Hooks Sandbox](https://sandbox.cds-hooks.org) pointed at the local FHIR server and service. Both are described in [cds-service/README.md](cds-service/README.md).
 
@@ -240,7 +240,7 @@ If you have 10 minutes as a reviewer:
 
 1. **`rules/src/ckd-stage.ts`** and its tests: KDIGO staging as pure, fully tested functions.
 2. **`rules/src/drug-rules/`**: each drug rule records its thresholds, the measure it uses (eGFR or CrCl) and its evidence source.
-3. **`rules/src/demo-patients.test.ts`**: the four demo patients run through the rules end to end.
+3. **`rules/src/demo-patients.test.ts`**: the six demo patients run through the rules end to end.
 4. **`cds-service/src/hooks/order-sign.ts`**: prefetch, card building and suggestion actions.
 5. **`app/src/smart/`** and **`app/src/fhir/`**: the SMART launch flow, scopes and US Core searches.
 6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: design decisions, including how alert fatigue was handled.

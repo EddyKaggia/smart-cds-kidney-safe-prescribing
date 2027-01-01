@@ -10,5 +10,6 @@ export * from "./ckd-stage";
 export * from "./drug-rules";
 export * from "./summary";
 export * from "./searches";
+export * from "./population";
 export { RULES_VERSION } from "./version";
 export { formatDate, formatMonth, daysBetween } from "./format";

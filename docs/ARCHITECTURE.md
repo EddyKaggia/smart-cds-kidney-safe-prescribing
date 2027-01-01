@@ -49,7 +49,7 @@ flowchart TB
   4. `plainLanguageSummary(assessment, reviews)` writes the handover sentences.
 - The same code runs in the browser and in Node, so the CDS Hooks service (Milestone 3) calls the same functions on its prefetched resources.
 - Each drug rule declares `id`, `ingredients` (RxNorm ingredient codes, from `codes.ts`), `source` (citation), and an `evaluate` function returning findings with a severity (`critical`, `warning`, `info`, `ok`), a one-line summary with the patient's own value and threshold, a detail, and the `basis` it used (`eGFR`, `CrCl` or the medication list). Rules: metformin (eGFR), NSAIDs (eGFR, recent drop, "triple whammy"), gabapentin (Cockcroft-Gault CrCl).
-- Covered by table-driven unit tests at the boundaries (eGFR exactly 30, 45, 60; 90 days exactly), unit conversions, the FHIR mapping, and the four demo patients end to end.
+- Covered by table-driven unit tests at the boundaries (eGFR exactly 30, 45, 60; 90 days exactly), unit conversions, the FHIR mapping, and the six demo patients end to end.
 
 ### `app/`: SMART on FHIR app
 - `fhirclient` handles the launch (`launch.html`) and the redirect back (`index.html`), PKCE and the token.
@@ -114,7 +114,7 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 
 ### ADR-006: Curated demo patients instead of generated ones
 **Context.** Synthea generates realistic populations, but each patient's kidney story is random, and tests need to know exactly what a patient shows (an eGFR crossing 30, an AKI that recovers).
-**Decision.** Four hand-curated patients, one per behaviour to test, with creatinine solved from eGFR by CKD-EPI 2021 so the two always agree. See [fhir-data/README.md](../fhir-data/README.md).
+**Decision.** Six hand-curated patients, one per behaviour to test, with creatinine solved from eGFR by CKD-EPI 2021 so the two always agree. See [fhir-data/README.md](../fhir-data/README.md).
 **Consequences.** Demos and tests are predictable and reviewable. Synthea remains an option for load testing the population view.
 
 ### ADR-007: A hand-drawn SVG chart instead of a chart library
