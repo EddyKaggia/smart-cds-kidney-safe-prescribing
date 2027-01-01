@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import type { fhirclient } from "fhirclient/types";
-import { DEMO_PATIENT_TAG, FHIR_SERVERS, type FhirServerOption } from "../config";
+import { DEMO_PATIENT_TAG, standaloneServers, type FhirServerOption } from "../config";
 import { displayName } from "../fhir/patient";
 import { standaloneLaunchParams } from "../smart/launch";
+import type { DiscoverScopes } from "../smart/scopes";
 
 interface Props {
   launchPage: string;
   onLaunch: (params: fhirclient.AuthorizeParams) => void;
   fetchJson?: (url: string) => Promise<unknown>;
   servers?: FhirServerOption[];
+  discover?: DiscoverScopes;
 }
 
 const defaultFetch = async (url: string) => {
@@ -21,11 +23,12 @@ const defaultFetch = async (url: string) => {
  * Standalone launch: the app is opened directly, not from inside an EHR, so the user chooses
  * the FHIR server. The local development server has no sign-in, so the patient is chosen here.
  */
-export function StandaloneLaunch({ launchPage, onLaunch, fetchJson = defaultFetch, servers = FHIR_SERVERS }: Props) {
+export function StandaloneLaunch({ launchPage, onLaunch, fetchJson = defaultFetch, servers = standaloneServers(launchPage), discover }: Props) {
   const [serverId, setServerId] = useState(servers[0]?.id ?? "");
   const [patients, setPatients] = useState<fhir4.Patient[]>([]);
   const [patientId, setPatientId] = useState("");
   const [error, setError] = useState<string>();
+  const [launching, setLaunching] = useState(false);
   const server = servers.find((s) => s.id === serverId);
 
   useEffect(() => {
@@ -50,7 +53,11 @@ export function StandaloneLaunch({ launchPage, onLaunch, fetchJson = defaultFetc
   const launch = (event: React.FormEvent) => {
     event.preventDefault();
     if (!server) return;
-    onLaunch(standaloneLaunchParams(launchPage, server, patientId || undefined));
+    setLaunching(true);
+    standaloneLaunchParams(launchPage, server, patientId || undefined, discover)
+      .then(onLaunch)
+      .catch((e: unknown) => setError(String(e)))
+      .finally(() => setLaunching(false));
   };
 
   return (
@@ -77,7 +84,7 @@ export function StandaloneLaunch({ launchPage, onLaunch, fetchJson = defaultFetc
           </label>
         )}
         {error && <p role="alert" className="error">{error}</p>}
-        <button type="submit" disabled={!server || (server.auth === "open" && !patientId)}>Launch</button>
+        <button type="submit" disabled={launching || !server || (server.auth === "open" && !patientId)}>Launch</button>
       </form>
     </main>
   );

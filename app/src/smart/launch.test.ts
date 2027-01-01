@@ -1,8 +1,10 @@
-import { FHIR_SERVERS, SCOPES } from "../config";
-import { ehrLaunchParams, redirectUri, standaloneLaunchParams } from "./launch";
+import { FHIR_SERVERS } from "../config";
+import { ehrLaunchContext, ehrLaunchParams, redirectUri, standaloneLaunchParams } from "./launch";
 
-const sandbox = FHIR_SERVERS.find((s) => s.auth === "smart")!;
-const local = FHIR_SERVERS.find((s) => s.auth === "open")!;
+const server = (id: string) => FHIR_SERVERS.find((s) => s.id === id)!;
+const sandbox = server("smart-sandbox");
+const local = server("local");
+const listsNothing = vi.fn().mockResolvedValue(undefined);
 
 describe("redirect URL", () => {
   it.each([
@@ -15,52 +17,61 @@ describe("redirect URL", () => {
 });
 
 describe("EHR launch", () => {
-  it("passes the EHR's iss and launch handle on, with PKCE and the EHR-launch scopes", () => {
-    const params = ehrLaunchParams("http://localhost:5173/launch?iss=https%3A%2F%2Fehr.example%2Ffhir&launch=abc123");
+  it("passes the EHR's iss and launch handle on, with PKCE and the EHR-launch scopes", async () => {
+    const params = await ehrLaunchParams("http://localhost:5173/launch?iss=https%3A%2F%2Fehr.example%2Ffhir&launch=abc123", listsNothing);
 
     expect(params).toMatchObject({
       iss: "https://ehr.example/fhir",
       launch: "abc123",
-      scope: SCOPES.ehrLaunch,
+      clientId: "kidney-dashboard",
+      scope: "launch openid fhirUser patient/Patient.rs patient/Observation.rs patient/Condition.rs patient/MedicationRequest.rs",
       pkceMode: "required",
       redirectUri: "http://localhost:5173/index.html",
     });
+    expect(listsNothing).toHaveBeenCalledWith("https://ehr.example/fhir");
   });
 
-  it("is not an EHR launch without both iss and launch", () => {
-    expect(ehrLaunchParams("http://localhost:5173/launch")).toBeNull();
-    expect(ehrLaunchParams("http://localhost:5173/launch?iss=https://ehr.example/fhir")).toBeNull();
+  it("uses the scope syntax the EHR lists", async () => {
+    const v1Only = vi.fn().mockResolvedValue(["launch", "patient/Patient.read", "patient/Observation.read", "patient/Condition.read", "patient/MedicationRequest.read", "patient/Observation.crus"]);
+    const params = await ehrLaunchParams("http://localhost:5173/launch?iss=https://ehr.example/fhir&launch=abc", v1Only);
+    expect(params!.scope).toContain("patient/Observation.read");
+    expect(params!.scope).not.toContain(".rs");
+  });
+
+  it("uses a known EHR's own preference when its configuration lists no resource scopes", async () => {
+    const epic = server("epic-sandbox");
+    const params = await ehrLaunchParams(`https://app.example/launch.html?iss=${encodeURIComponent(epic.url + "/")}&launch=abc`, listsNothing);
+    expect(params!.scope).toContain(`patient/Observation.${epic.scopeVersion === "v1" ? "read" : "rs"}`);
+  });
+
+  it("is not an EHR launch without both iss and launch", async () => {
+    expect(ehrLaunchContext("http://localhost:5173/launch")).toBeNull();
+    expect(ehrLaunchContext("http://localhost:5173/launch?iss=https://ehr.example/fhir")).toBeNull();
+    expect(await ehrLaunchParams("http://localhost:5173/launch", listsNothing)).toBeNull();
   });
 });
 
 describe("standalone launch", () => {
-  it("asks a SMART server to let the user pick a patient", () => {
-    const params = standaloneLaunchParams("http://localhost:5173/launch", sandbox);
+  it("asks a SMART server to let the user pick a patient", async () => {
+    const params = await standaloneLaunchParams("http://localhost:5173/launch", sandbox, undefined, listsNothing);
 
-    expect(params).toMatchObject({ iss: sandbox.url, scope: SCOPES.standaloneLaunch, pkceMode: "required" });
-    expect(params.scope).toContain("launch/patient");
+    expect(params).toMatchObject({ iss: sandbox.url, pkceMode: "required" });
+    expect(params.scope).toMatch(/^launch\/patient openid fhirUser /);
     expect(params.launch).toBeUndefined();
   });
 
-  it("opens an open development server directly on the chosen patient", () => {
-    expect(standaloneLaunchParams("http://localhost:5173/launch", local, "kidney-mensah")).toEqual({
+  it("opens an open development server directly on the chosen patient", async () => {
+    expect(await standaloneLaunchParams("http://localhost:5173/launch", local, "kidney-mensah", listsNothing)).toEqual({
       fhirServiceUrl: local.url,
       patientId: "kidney-mensah",
       redirectUri: "http://localhost:5173/index.html",
     });
+    expect(listsNothing).not.toHaveBeenCalled();
   });
 
-  it("needs a patient for an open server", () => {
-    expect(() => standaloneLaunchParams("http://localhost:5173/launch", local)).toThrow("Choose a patient");
+  it("needs a patient for an open server", async () => {
+    await expect(standaloneLaunchParams("http://localhost:5173/launch", local, undefined, listsNothing)).rejects.toThrow("Choose a patient");
   });
 });
 
-describe("scopes", () => {
-  it("are read-only and limited to what the app uses (least privilege)", () => {
-    for (const scope of [SCOPES.ehrLaunch, SCOPES.standaloneLaunch]) {
-      const resourceScopes = scope.split(" ").filter((s) => s.startsWith("patient/"));
-      expect(resourceScopes).toEqual(["patient/Patient.rs", "patient/Observation.rs", "patient/Condition.rs", "patient/MedicationRequest.rs"]);
-      expect(scope).not.toMatch(/\*|\.write|\.c\b|\.u\b|\.d\b/);
-    }
-  });
-});
+afterEach(() => listsNothing.mockClear());
