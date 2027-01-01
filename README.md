@@ -4,7 +4,7 @@
 
 **A clinician-facing app that runs inside the EHR, shows a patient's kidney function at a glance, and warns the prescriber *before* they sign a medication that is unsafe for that patient's kidneys.**
 
-> **Status: Milestone 3 of 6 complete.** The Kidney Dashboard launches from an EHR (or on its own), signs in with PKCE, and shows the patient's KDIGO stage, an eGFR trend chart, a diagnosis check and a medication review. A CDS Hooks service gives the same advice as cards when an order is signed or a chart is opened. Both use one shared, tested rules package. It runs against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
+> **Status: Milestone 5 of 6 complete** (Milestone 4 waits on vendor registration). The Kidney Dashboard launches from an EHR (or on its own), signs in with PKCE, and shows the patient's KDIGO stage, an eGFR trend chart, a diagnosis check and a medication review. A CDS Hooks service gives the same advice as cards when an order is signed or a chart is opened. A Backend Services job builds the pharmacist's review list across all patients. All three use one shared, tested rules package. It runs against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
 
 ---
 
@@ -33,7 +33,7 @@ Yes. The frontend is the main product here.
 |---|---|---|
 | **Kidney Dashboard** (React + TypeScript) | Doctors, pharmacists, nurses | eGFR trend chart, CKD stage, medication review list, patient summary |
 | **CDS cards** (rendered by the EHR) | Prescribers at the moment of ordering | Warning, explanation and one-click suggested actions |
-| **Population view** (React, admin) | Pharmacists / quality teams | All patients with CKD G3b+ who are on a flagged drug (uses Backend Services) |
+| **Review list** (React, `population.html`) | Pharmacists / quality teams | All patients with CKD G3b+ who are on a flagged drug (uses Backend Services) |
 
 ---
 
@@ -124,9 +124,9 @@ flowchart LR
 - FHIR prefetch templates to keep latency low.
 - Feedback endpoint (CDS Hooks 2.0) to record whether cards were accepted or overridden.
 
-**Population view (Backend Services)**
-- SMART Backend Services (JWT client assertion) to query across patients.
-- List of patients at CKD G3b+ on flagged medications, for pharmacist review.
+**Review list (Backend Services)**
+- SMART Backend Services: a signed JWT client assertion (ES384 or RS384), the public key published as a JWKS, read-only `system/` scopes.
+- Cross-patient candidate searches, then the shared rules on each candidate: patients at CKD G3b+ on flagged medications, most urgent first, for pharmacist review. See [population/README.md](population/README.md).
 
 ---
 
@@ -193,6 +193,7 @@ docker compose up -d --build    # FHIR server + demo patients + SMART launcher +
 | SMART launcher (plays the EHR) | http://localhost:9090 |
 | Local FHIR server | http://localhost:8090/fhir |
 | CDS Hooks service (discovery) | http://localhost:8091/cds-services |
+| Review list (population service) | http://localhost:5173/population |
 
 Ports differ from the [HL7 v2 pipeline](https://github.com/EddyKaggia/hl7v2-to-fhir-pipeline) project's stack, so both can run at once.
 
@@ -226,7 +227,7 @@ smart-cds-kidney-safe-prescribing/
 ├── app/                 # React SMART on FHIR app (Kidney Dashboard)
 ├── cds-service/         # Node.js CDS Hooks service
 ├── rules/               # shared clinical rules + ValueSets (single source of truth)
-├── population/          # Backend Services population job + admin view
+├── population/          # Backend Services job: the pharmacist's review list
 ├── fhir-data/           # curated demo patients and their loader
 ├── docs/                # clinical guide, architecture, glossary
 └── docker-compose.yml
@@ -242,8 +243,9 @@ If you have 10 minutes as a reviewer:
 2. **`rules/src/drug-rules/`**: each drug rule records its thresholds, the measure it uses (eGFR or CrCl) and its evidence source.
 3. **`rules/src/demo-patients.test.ts`**: the six demo patients run through the rules end to end.
 4. **`cds-service/src/hooks/order-sign.ts`**: prefetch, card building and suggestion actions.
-5. **`app/src/smart/`** and **`app/src/fhir/`**: the SMART launch flow, scopes and US Core searches.
-6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: design decisions, including how alert fatigue was handled.
+5. **`population/src/backend-auth.ts`**: SMART Backend Services sign-in, tested against a fake token endpoint that verifies the assertion.
+6. **`app/src/smart/`** and **`app/src/fhir/`**: the SMART launch flow, scopes and US Core searches.
+7. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: design decisions, including how alert fatigue was handled.
 
 ---
 
@@ -256,7 +258,7 @@ If you have 10 minutes as a reviewer:
 - [ ] **Milestone 4: Real sandboxes.** EHR launch against Epic and Oracle Health sandboxes. *In progress:* the app negotiates SMART v1 or v2 scopes with each server, recognises each vendor's `iss` and client ID, reads contained Medications and older eGFR codes, and has a GitHub Pages build for vendor registration. Registration and test launches are next; see [docs/vendor-notes.md](docs/vendor-notes.md).
 
 **Stretch (adds depth for senior / architect roles)**
-- [ ] **Milestone 5: Backend Services.** Population view.
+- [x] **Milestone 5: Backend Services.** A population service signs in with SMART Backend Services (JWT client assertion, JWKS URL), finds candidates with cross-patient searches, and runs the shared rules to build the pharmacist's review list, shown on the app's review list page. Two more demo patients (G3b with and without a flagged drug).
 - [ ] **Milestone 6: Conformance and polish.** Inferno tests in CI, accessibility audit, demo video.
 
 ---

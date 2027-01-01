@@ -82,9 +82,11 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 - `POST /cds-services/{id}/feedback` counts accepted and overridden cards per rule, with the override reason code (no free text, which could hold patient data). `GET /feedback-summary` shows the counts. Kept in memory: a deployment would send them to its metrics system.
 
 ### `population/`: SMART Backend Services
-- Registers a JWKS. Requests a token with a signed JWT client assertion (RS384) and `system/*.rs` scopes.
-- Finds patients with eGFR < 45, then evaluates active medications through `rules/`.
-- Optionally uses Bulk `$export` where the server supports it.
+- Signs a JWT client assertion (ES384 by default, or RS384) and requests read-only `system/Patient.rs system/Observation.rs system/Condition.rs system/MedicationRequest.rs`. Publishes its public key at `/.well-known/jwks.json`, the JWKS URL it is registered with (ADR-011). The private key comes from a file (`npm run keygen`); a throwaway key is generated for local development only.
+- **Candidates:** cross-patient searches for a reported eGFR below 45, or a creatinine above 1.0 mg/dL (88 µmol/L) for labs that report no eGFR, returning only `subject`. **Then** each candidate's full data goes through `populationEntry` in `rules/`: latest eGFR in G3b or worse, and a medication the rules flag as critical or warning. Old low values (a recovered AKI) are cleared here.
+- A few patients at a time; a patient whose data cannot be read is counted, not named. Logs hold counts only.
+- Serves the latest list to the app's review list page (`app/population.html`); updates on a schedule or on request.
+- Bulk `$export` would suit a large population (one asynchronous export instead of per-patient searches). It is not used yet: searches work on every server, and the candidate searches keep the per-patient work small.
 
 ---
 
@@ -137,6 +139,11 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 **Decision.** At launch the app reads the server's `.well-known/smart-configuration` and uses v2 if it lists `.rs` for all four resources, v1 if it lists `.read` for all four, and otherwise the server's configured preference (v1 for Epic and Oracle Health, v2 elsewhere). A known EHR is recognised from the launch's `iss`, which also selects its registered client ID. See [vendor-notes.md](vendor-notes.md).
 **Consequences.** One build works with every sandbox. The launch makes one extra request, for the same document fhirclient reads to find the authorisation endpoints. If the configuration cannot be read, the preference is used.
 
+### ADR-011: The population job publishes a JWKS URL, rather than registering a fixed public key
+**Context.** SMART Backend Services lets a client register either its public key or a JWKS URL. A fixed key has to be re-registered with every EHR whenever it is rotated.
+**Decision.** The service serves its public key at `/.well-known/jwks.json` and is registered with that URL. Locally, the SMART launcher fetches it from the service on the Compose network to check each assertion.
+**Consequences.** Keys rotate by publishing the new key alongside the old, with no change at the EHR. The JWKS URL must be reachable from the EHR's authorisation server; where it cannot be, the key printed by `npm run keygen` is registered instead.
+
 ---
 
 ## Environments
@@ -161,7 +168,8 @@ Vendor quirks are recorded in [vendor-notes.md](vendor-notes.md). The hosted cop
 - Read-only SMART v2 scopes for exactly the resources shown.
 - A Content-Security-Policy in the built pages (scripts from the app only). Hosting should also send it as a header, with `frame-ancestors` for EHRs that embed the app.
 - CDS service: verifies the EHR's **JWT** on every hook and feedback call as CDS Hooks 2.0 requires (trusted issuers with their JWKS URLs, audience, age, replay). `CDS_ALLOW_UNAUTHENTICATED` exists for local development only. Fetches only from allowed FHIR servers (ADR-009), and logs no patient data.
-- Backend Services: private key in a secret store (never committed), short-lived tokens, `system/` scopes limited to read.
+- Backend Services: private key from a file or secret store (never committed: `population/keys/` is ignored), short-lived assertions (5 minutes, unique `jti`) and tokens, `system/` scopes limited to read. Paging links are followed only on the FHIR server, so the token is sent nowhere else.
+- The review list API names patients and has no sign-in of its own: locally it listens on 127.0.0.1 only, and a deployment puts it behind the organisation's sign-in.
 - CSP headers on the SPA. Dependencies scanned in CI.
 
 ---
@@ -192,6 +200,8 @@ Vendor quirks are recorded in [vendor-notes.md](vendor-notes.md). The hosted cop
 - Ingredients are found from RxNorm ingredient codes, or by ingredient name in the medication's coding display or text, which covers product-level codes ("Naproxen 500 MG Oral Tablet") and combinations. RxNorm's own relationships (RxNav) would be more complete.
 - The public CDS Hooks Sandbox signs its calls, but the key URL it names returns 404, so its calls can only be accepted unverified (development mode).
 - CDS feedback counts are in memory and reset on restart.
+- The review list is kept in memory and rebuilt on restart. It uses searches, not Bulk `$export`, which would suit a large population better.
+- The local SMART launcher checks the Backend Services assertion but its FHIR proxy does not require the token; scopes are only enforced by a real EHR.
 - A `medicationReference` to a contained Medication is read; one to a separate Medication resource is not fetched, so only its display text is matched.
 - Only final, amended or corrected results are used by the rules; preliminary results show in the table but are not staged.
 - Sandbox data varies by vendor, and some write operations are not permitted.

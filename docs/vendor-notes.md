@@ -102,6 +102,17 @@ Registration and every later change take about **15 minutes** to take effect (fr
 
 ---
 
+## Backend Services (the review list)
+
+The population service (`population/`) signs in without a user, with a JWT client assertion. Both vendors' SMART configurations list `client_credentials` in `grant_types_supported` (**checked**); Oracle Health also lists RS384 and ES384 for the assertion (**checked**). Registration differs from the app's:
+
+- **Epic:** a separate app with the **Backend Systems** audience, the public key or a JWKS URL, and the system-level read APIs. **To confirm**, including whether the sandbox allows cross-patient Observation searches by value.
+- **Oracle Health:** a **system account** in the Code Console, with the public key. **To confirm.**
+
+Generate the key with `npm run keygen -w population`; it prints the public JWKS to register. The private key stays with the service.
+
+---
+
 ## Data differences the rules handle
 
 | Difference | Where | How it is handled |

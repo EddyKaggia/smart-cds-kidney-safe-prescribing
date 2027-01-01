@@ -113,6 +113,16 @@ Clinicians override most medication alerts because there are too many. This proj
 
 A ward or practice pharmacist can open a list of **all patients with CKD G3b or worse who are on a flagged medication**. This turns individual alerts into a proactive review list. It uses **SMART Backend Services**, a secure system-to-system connection that does not depend on a clinician being logged in.
 
+| Who is listed | Why |
+|---|---|
+| Latest eGFR below 45 (G3b, G4 or G5) | Where most renal dose changes start. The latest value, because dosing depends on current function |
+| And at least one medication marked **Contraindicated** or **Review** | The same findings the dashboard and the prescribing alerts show. Dose guidance alone does not list a patient |
+| Including a fall of 3 months or less | Shown as "could be acute": the dose still needs checking while function is low |
+
+The most urgent are first: contraindications, then the lowest eGFR. A patient whose kidney function has recovered (Mrs. Owusu after her infection) is not listed, because only the latest value counts. A patient at G3b who takes nothing the rules flag (Mr. Keane) is not listed either: the list is for action, not for every patient with CKD.
+
+The list is refreshed every 15 minutes in the demo, and on request.
+
 ---
 
 ## What this project is *not*
