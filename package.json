@@ -7,7 +7,8 @@
     "rules",
     "app",
     "cds-service",
-    "population"
+    "population",
+    "e2e"
   ],
   "engines": {
     "node": ">=22"
@@ -18,6 +19,7 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "dev:cds": "npm run dev -w cds-service",
-    "dev:population": "npm run dev -w population"
+    "dev:population": "npm run dev -w population",
+    "e2e": "e2e/stack/run.sh"
   }
 }
