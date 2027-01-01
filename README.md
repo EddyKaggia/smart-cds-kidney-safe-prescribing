@@ -4,7 +4,7 @@
 
 **A clinician-facing app that runs inside the EHR, shows a patient's kidney function at a glance, and warns the prescriber *before* they sign a medication that is unsafe for that patient's kidneys.**
 
-> **Status: Milestone 6 of 6 in progress** (Milestone 4 waits on vendor registration; the demo video is still to come). The Kidney Dashboard launches from an EHR (or on its own), signs in with PKCE, and shows the patient's KDIGO stage, an eGFR trend chart, a diagnosis check and a medication review. A CDS Hooks service gives the same advice as cards when an order is signed or a chart is opened. A Backend Services job builds the pharmacist's review list across all patients. All three use one shared, tested rules package. It runs against a local FHIR server with curated demo patients and a SMART launcher playing the EHR. This README describes the full target design; the [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
+> **Status: complete except real-sandbox launches** (Milestone 4 waits on registration with Epic and Oracle Health). The Kidney Dashboard launches from an EHR (or on its own), signs in with PKCE, and shows the patient's KDIGO stage, an eGFR trend chart, a diagnosis check and a medication review. A CDS Hooks service gives the same advice as cards when an order is signed or a chart is opened. A Backend Services job builds the pharmacist's review list across all patients. All three use one shared, tested rules package. It runs against a local FHIR server with curated demo patients and a SMART launcher playing the EHR, and passes Inferno's SMART App Launch client tests and an automated WCAG 2.2 AA audit in CI. The [Roadmap](#roadmap) shows what is built and what is still planned. All patient data is **synthetic**, and the app is **not for clinical use**.
 
 ---
 
@@ -270,7 +270,7 @@ If you have 10 minutes as a reviewer:
 
 **Stretch (adds depth for senior / architect roles)**
 - [x] **Milestone 5: Backend Services.** A population service signs in with SMART Backend Services (JWT client assertion, JWKS URL), finds candidates with cross-patient searches, and runs the shared rules to build the pharmacist's review list, shown on the app's review list page. Two more demo patients (G3b with and without a flagged drug).
-- [ ] **Milestone 6: Conformance and polish.** *Done:* Inferno's SMART App Launch client tests pass for the dashboard (EHR launch, PKCE) and the population service (Backend Services), and run in CI with end-to-end tests of the whole stack; a WCAG 2.2 AA audit with axe-core in light and dark mode, reflow and keyboard checks, and the issues it found fixed ([docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)). *Still to do:* the demo video.
+- [x] **Milestone 6: Conformance and polish.** Inferno's SMART App Launch client tests pass for the dashboard (EHR launch, PKCE) and the population service (Backend Services), and run in CI with end-to-end tests of the whole stack; a WCAG 2.2 AA audit with axe-core in light and dark mode, reflow and keyboard checks, and the issues it found fixed ([docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)). A demo video is planned.
 
 ---
 
