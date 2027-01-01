@@ -9,7 +9,9 @@ RUN npm ci --workspace app --include-workspace-root=false
 COPY tsconfig.base.json ./
 COPY rules/ rules/
 COPY app/ app/
-RUN npm run build -w app
+# Plain-HTTP servers the CSP allows (see vite.config.ts). Empty: the local Docker stack's.
+ARG VITE_CSP_CONNECT_SRC
+RUN if [ -z "$VITE_CSP_CONNECT_SRC" ]; then unset VITE_CSP_CONNECT_SRC; fi; npm run build -w app
 
 FROM nginx:1.29-alpine
 COPY app/nginx.conf /etc/nginx/conf.d/default.conf

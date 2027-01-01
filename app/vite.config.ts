@@ -10,11 +10,14 @@ import react from "@vitejs/plugin-react";
  * only, because Vite's development server needs an inline script. Hosting should also send it
  * as a header, with frame-ancestors for EHRs that embed the app (meta tags cannot set that).
  */
+// Plain-HTTP servers the app may call: the local Docker stack. VITE_CSP_CONNECT_SRC replaces
+// them for other environments (the Inferno tests add Inferno; a hosted build could set none).
+const LOCAL_SERVERS = process.env.VITE_CSP_CONNECT_SRC ?? "http://localhost:8090 http://localhost:9090 http://localhost:8092";
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
-  "connect-src 'self' https: http://localhost:8090 http://localhost:9090 http://localhost:8092",
+  `connect-src 'self' https: ${LOCAL_SERVERS}`.trim(),
   "img-src 'self' data:",
   "base-uri 'self'",
   "form-action 'self'",
