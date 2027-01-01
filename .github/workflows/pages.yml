@@ -1,0 +1,56 @@
+name: Pages
+
+# A hosted copy of the app on GitHub Pages, for EHR sandboxes that need a public HTTPS launch
+# and redirect URL (Epic, Oracle Health). It builds only the static app: no FHIR server, no data.
+#
+# Turn it on once: Settings > Pages > Source: GitHub Actions, then set the repository variable
+# DEPLOY_PAGES to true. Client IDs from vendor registration go in the repository variables
+# VITE_EPIC_CLIENT_ID and VITE_ORACLE_CLIENT_ID. They are public identifiers, not secrets:
+# the app is a public client and uses PKCE instead of a client secret.
+
+on:
+  push:
+    branches: [main]
+    paths: [app/**, rules/**, package-lock.json, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the app
+        run: npm run build -w app
+        env:
+          VITE_EPIC_CLIENT_ID: ${{ vars.VITE_EPIC_CLIENT_ID }}
+          VITE_EPIC_SCOPE_VERSION: ${{ vars.VITE_EPIC_SCOPE_VERSION }}
+          VITE_ORACLE_CLIENT_ID: ${{ vars.VITE_ORACLE_CLIENT_ID }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

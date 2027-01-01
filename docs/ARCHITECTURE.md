@@ -105,7 +105,7 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 **Consequences.** Fewer interruptions while the prescriber is still choosing, which helps reduce alert fatigue. The trade-off is later feedback. The dashboard covers earlier review.
 
 ### ADR-004: Least-privilege scopes
-**Decision.** The app requests `launch openid fhirUser patient/Patient.rs patient/Observation.rs patient/MedicationRequest.rs patient/Condition.rs`. It requests `patient/Condition.c` only when write-back is enabled.
+**Decision.** The app requests `launch openid fhirUser` and read access to four resource types: `patient/Patient.rs patient/Observation.rs patient/Condition.rs patient/MedicationRequest.rs` in SMART v2 syntax, or `.read` in v1 where the server needs it (ADR-010). It requests `patient/Condition.c` only when write-back is enabled.
 **Consequences.** It passes the sandboxes' scope review and shows awareness of SMART v2 granular scopes. It degrades gracefully if write scope is refused.
 
 ### ADR-005: Static hosting for the app
@@ -132,6 +132,11 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 **Decision.** Fetch only from servers on `CDS_ALLOWED_FHIR_SERVERS`, follow paging only on that server, and otherwise answer without cards.
 **Consequences.** EHRs that prefetch (the norm) are unaffected. A new EHR's FHIR base URL is added to the configuration with its issuer.
 
+### ADR-010: Negotiate the scope syntax with each server
+**Context.** Vendors accept different scope syntax. Oracle Health's provider sandbox lists `patient/Observation.read` and `.crus` but not `.rs`; Epic lists no resource scopes, because they are fixed at registration. A scope the server does not recognise is usually dropped silently, which shows up later as missing data rather than an error.
+**Decision.** At launch the app reads the server's `.well-known/smart-configuration` and uses v2 if it lists `.rs` for all four resources, v1 if it lists `.read` for all four, and otherwise the server's configured preference (v1 for Epic and Oracle Health, v2 elsewhere). A known EHR is recognised from the launch's `iss`, which also selects its registered client ID. See [vendor-notes.md](vendor-notes.md).
+**Consequences.** One build works with every sandbox. The launch makes one extra request, for the same document fhirclient reads to find the authorisation endpoints. If the configuration cannot be read, the preference is used.
+
 ---
 
 ## Environments
@@ -145,7 +150,7 @@ Fastify on Node.js, bundled with esbuild (rules included) into one file. Details
 | **Oracle Health sandbox** | Real-vendor validation | Same as above |
 | **Inferno** | Conformance | SMART App Launch test kit runs in CI where possible |
 
-Vendor quirks are recorded in `docs/vendor-notes.md`. In interviews, these notes often show real hands-on experience more clearly than the code does.
+Vendor quirks are recorded in [vendor-notes.md](vendor-notes.md). The hosted copy of the app for vendor registration is published to GitHub Pages by `.github/workflows/pages.yml`. In interviews, these notes often show real hands-on experience more clearly than the code does.
 
 ---
 
@@ -187,6 +192,6 @@ Vendor quirks are recorded in `docs/vendor-notes.md`. In interviews, these notes
 - Ingredients are found from RxNorm ingredient codes, or by ingredient name in the medication's coding display or text, which covers product-level codes ("Naproxen 500 MG Oral Tablet") and combinations. RxNorm's own relationships (RxNav) would be more complete.
 - The public CDS Hooks Sandbox signs its calls, but the key URL it names returns 404, so its calls can only be accepted unverified (development mode).
 - CDS feedback counts are in memory and reset on restart.
-- `medicationReference` is not resolved, so those medications get no rule.
+- A `medicationReference` to a contained Medication is read; one to a separate Medication resource is not fetched, so only its display text is matched.
 - Only final, amended or corrected results are used by the rules; preliminary results show in the table but are not staged.
 - Sandbox data varies by vendor, and some write operations are not permitted.
