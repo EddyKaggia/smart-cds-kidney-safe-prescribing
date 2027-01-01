@@ -19,12 +19,19 @@ export interface LabCode {
 /**
  * LOINC codes for the results the rules use. EHRs report eGFR under different codes depending
  * on the equation the lab used, so all of them are accepted and each result keeps its label.
+ * Some labs still report the older race-adjusted equations; their labels say so, because
+ * KDIGO and the NKF-ASN task force recommend the race-free CKD-EPI 2021 equation.
  */
 export const LAB_CODES: readonly LabCode[] = [
   { code: "98979-8", label: "eGFR (CKD-EPI 2021)", kind: "egfr" },
   { code: "62238-1", label: "eGFR (CKD-EPI 2009)", kind: "egfr" },
+  { code: "88293-6", label: "eGFR (CKD-EPI 2009, race-adjusted)", kind: "egfr" },
+  { code: "88294-4", label: "eGFR (CKD-EPI 2009, race-adjusted)", kind: "egfr" },
   { code: "33914-3", label: "eGFR (MDRD)", kind: "egfr" },
+  { code: "48642-3", label: "eGFR (MDRD, race-adjusted)", kind: "egfr" },
+  { code: "48643-1", label: "eGFR (MDRD, race-adjusted)", kind: "egfr" },
   { code: "2160-0", label: "Creatinine, serum", kind: "creatinine" },
+  { code: "38483-4", label: "Creatinine, blood", kind: "creatinine" },
   { code: "14682-9", label: "Creatinine, serum (molar)", kind: "creatinine" },
   { code: "9318-7", label: "Albumin/creatinine ratio, urine", kind: "uacr" },
   { code: "2823-3", label: "Potassium, serum", kind: "potassium" },

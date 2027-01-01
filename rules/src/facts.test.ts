@@ -105,6 +105,21 @@ describe("factsFromFhir: medications and conditions", () => {
     expect(f.medications.map((m) => m.ingredients)).toEqual([["7258"], ["5487", "52175"], []]);
   });
 
+  it("reads a medication from a contained Medication, and a reference's display text", () => {
+    const f = factsFromFhir({
+      ...empty,
+      medicationRequests: [
+        prescription("contained", "0", {
+          medicationCodeableConcept: undefined,
+          medicationReference: { reference: "#med1" },
+          contained: [{ resourceType: "Medication", id: "med1", code: { coding: [{ system: RXNORM, code: "6809", display: "metformin" }], text: "Metformin 500 mg tablet" } } as fhir4.Medication],
+        }),
+        prescription("referenced", "0", { medicationCodeableConcept: undefined, medicationReference: { reference: "Medication/abc", display: "ibuprofen 400 MG Oral Tablet" } }),
+      ],
+    });
+    expect(f.medications.map((m) => [m.name, m.ingredients])).toEqual([["Metformin 500 mg tablet", ["6809"]], ["ibuprofen 400 MG Oral Tablet", ["5640"]]]);
+  });
+
   it("recognises CKD on the problem list by SNOMED CT or ICD-10-CM N18", () => {
     const f = factsFromFhir({
       ...empty,

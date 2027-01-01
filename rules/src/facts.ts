@@ -97,7 +97,12 @@ export function factsFromFhir(inputs: FhirInputs): KidneyFacts {
 
   for (const m of inputs.medicationRequests) {
     if (m.resourceType !== "MedicationRequest" || m.status !== "active" || !PRESCRIBED_INTENT.has(m.intent)) continue;
-    const concept = m.medicationCodeableConcept;
+    // The medication is coded on the request, or in a Medication it contains ("#id"). A
+    // reference to a separate Medication resource is not fetched: its display text is used.
+    const contained = m.medicationReference?.reference?.startsWith("#")
+      ? m.contained?.find((r): r is fhir4.Medication => r.resourceType === "Medication" && `#${r.id}` === m.medicationReference!.reference)
+      : undefined;
+    const concept = m.medicationCodeableConcept ?? contained?.code;
     const rxnorm = (concept?.coding ?? []).filter((c) => c.system === RXNORM && c.code).map((c) => c.code!);
     const name = concept?.text ?? concept?.coding?.find((c) => c.display)?.display ?? m.medicationReference?.display ?? "Unnamed medication";
     const dosage = m.dosageInstruction?.map((d) => d.text).filter(Boolean).join("; ");

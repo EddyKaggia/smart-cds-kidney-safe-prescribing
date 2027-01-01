@@ -1,3 +1,4 @@
+import { labSearch } from "@kidney/rules";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "./app";
 import type { Card } from "./cds-hooks";
@@ -36,7 +37,8 @@ describe("data the EHR did not prefetch", () => {
     const id = "kidney-mensah";
     const fhir = fakeFhir({
       [`${server}/Patient/${id}`]: prefetch.patient,
-      [`${server}/Observation?patient=${id}&code=${encodeURIComponent("http://loinc.org|98979-8,http://loinc.org|62238-1,http://loinc.org|33914-3,http://loinc.org|2160-0,http://loinc.org|14682-9,http://loinc.org|9318-7,http://loinc.org|2823-3,http://loinc.org|29463-7")}&_sort=-date&_count=100`]:
+      // The lab search lists every accepted LOINC code, so it comes from the shared builder.
+      [`${server}/${labSearch(id)}`]:
         { ...labs, entry: labs.entry!.slice(0, half), link: [{ relation: "next", url: `${server}?page=2` }] },
       [`${server}?page=2`]: { ...labs, entry: labs.entry!.slice(half) },
       [`${server}/Condition?patient=${id}&category=problem-list-item&_count=100`]: prefetch.conditions,
