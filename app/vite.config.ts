@@ -14,7 +14,7 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
-  "connect-src 'self' https: http://localhost:8090 http://localhost:9090",
+  "connect-src 'self' https: http://localhost:8090 http://localhost:9090 http://localhost:8092",
   "img-src 'self' data:",
   "base-uri 'self'",
   "form-action 'self'",
@@ -31,7 +31,8 @@ function contentSecurityPolicy(): Plugin {
 }
 
 // Two pages, as SMART App Launch expects: the launch URL the EHR opens (launch.html, served at
-// /launch) and the redirect URL it returns to after authorisation (index.html).
+// /launch) and the redirect URL it returns to after authorisation (index.html). A third,
+// population.html (/population), is the pharmacist's review list from the population service.
 // base "./" so the built app works from any path, e.g. GitHub Pages.
 export default defineConfig({
   base: "./",
@@ -41,6 +42,7 @@ export default defineConfig({
       input: {
         index: resolve(import.meta.dirname, "index.html"),
         launch: resolve(import.meta.dirname, "launch.html"),
+        population: resolve(import.meta.dirname, "population.html"),
       },
     },
   },

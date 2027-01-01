@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly VITE_ORACLE_CLIENT_ID?: string;
   /** The local FHIR server for development (no sign-in). */
   readonly VITE_LOCAL_FHIR_URL?: string;
+  /** The population service's base URL, for the review list page. */
+  readonly VITE_POPULATION_API_URL?: string;
   /** The local SMART launcher's FHIR endpoint (a proxy to the local FHIR server). */
   readonly VITE_LOCAL_LAUNCHER_FHIR_URL?: string;
 }

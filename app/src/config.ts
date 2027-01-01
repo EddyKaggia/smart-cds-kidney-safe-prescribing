@@ -101,5 +101,8 @@ export function clientIdFor(server: FhirServerOption | undefined): string {
   return server?.clientId ?? DEFAULT_CLIENT_ID;
 }
 
+/** The population service (SMART Backend Services), whose review list population.html shows. */
+export const POPULATION_API_URL = env(import.meta.env.VITE_POPULATION_API_URL) ?? "http://localhost:8092";
+
 /** Tag on the curated demo patients in fhir-data/, used to list them on the local server. */
 export const DEMO_PATIENT_TAG = "https://github.com/EddyKaggia/smart-cds-kidney-safe-prescribing|kidney-demo";
