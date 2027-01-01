@@ -21,3 +21,49 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  e2e:
+    # The whole stack in Docker: an EHR launch from the SMART launcher, a CDS Hooks card, the
+    # review list, and the accessibility audit (axe-core, WCAG 2.2 AA) in light and dark mode.
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: End-to-end and accessibility tests
+        run: e2e/stack/run.sh --down
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: e2e-report
+          path: e2e/playwright-report/
+          retention-days: 14
+
+  conformance:
+    # Inferno's SMART App Launch client tests (STU 2.2): the dashboard as a public client with an
+    # EHR launch, and the population service with Backend Services. See conformance/inferno/.
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Inferno SMART client tests
+        run: conformance/inferno/run.sh --down
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: conformance-report
+          path: e2e/playwright-report/
+          retention-days: 14
