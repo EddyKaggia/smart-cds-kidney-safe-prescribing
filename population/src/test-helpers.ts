@@ -10,7 +10,7 @@ export const TOKEN_URL = "https://ehr.test/oauth2/token";
 export function testConfig(overrides: Partial<Config> = {}): Config {
   return {
     port: 0, host: "127.0.0.1", fhirBaseUrl: BASE, clientId: "kidney-population", scopes: DEFAULT_SCOPES,
-    devGenerateKey: true, refreshMinutes: 0, fhirTimeoutMs: 2000, concurrency: 2, corsOrigins: [], ...overrides,
+    devGenerateKey: true, refreshMinutes: 0, runOnStart: false, fhirTimeoutMs: 2000, concurrency: 2, corsOrigins: [], ...overrides,
   };
 }
 

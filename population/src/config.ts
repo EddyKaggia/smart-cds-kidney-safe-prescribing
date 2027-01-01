@@ -16,6 +16,8 @@ export interface Config {
   devGenerateKey: boolean;
   /** Run the job every this many minutes (0: only at startup and on request). */
   refreshMinutes: number;
+  /** Run once at startup. Off when something else decides when to run (the Inferno tests). */
+  runOnStart: boolean;
   fhirTimeoutMs: number;
   /** Patients checked at once: a real EHR limits request rates. */
   concurrency: number;
@@ -44,6 +46,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): Config {
     ...(env.POP_PRIVATE_KEY_FILE ? { privateKeyFile: env.POP_PRIVATE_KEY_FILE } : {}),
     devGenerateKey: env.POP_DEV_GENERATE_KEY === "true",
     refreshMinutes: Number(env.POP_REFRESH_MINUTES ?? 0),
+    runOnStart: env.POP_RUN_ON_START !== "false",
     fhirTimeoutMs: Number(env.POP_FHIR_TIMEOUT_MS ?? 10000),
     concurrency: Math.max(1, Number(env.POP_CONCURRENCY ?? 4)),
     corsOrigins: origins.length === 0 ? [] : origins.includes("*") ? "*" : origins,

@@ -27,16 +27,24 @@ const RENEW_BEFORE_MS = 60_000;
 export class BackendServicesClient {
   private tokenEndpoint?: string;
   private token?: { value: string; expiresAt: number; scope: string };
+  /** A token request in progress, shared by everyone who asks meanwhile. */
+  private pending?: Promise<{ value: string; expiresAt: number; scope: string }>;
   private readonly now: () => number;
 
   constructor(private readonly options: BackendAuthOptions) {
     this.now = options.now ?? Date.now;
   }
 
-  /** A valid access token, requesting a new one if needed. */
+  /**
+   * A valid access token, requesting a new one if needed. Requests made at the same time (the
+   * job searches in parallel) share one token request.
+   */
   async accessToken(): Promise<string> {
     if (this.token && this.now() < this.token.expiresAt - RENEW_BEFORE_MS) return this.token.value;
-    return (await this.requestToken()).value;
+    this.pending ??= this.requestToken().finally(() => {
+      delete this.pending;
+    });
+    return (await this.pending).value;
   }
 
   /** Forget the token, e.g. after the FHIR server rejected it. */

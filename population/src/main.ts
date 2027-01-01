@@ -18,5 +18,5 @@ await app.listen({ port: config.port, host: config.host });
 app.log.info({ fhirServer: new URL(config.fhirBaseUrl).origin, clientId: config.clientId }, "population service started");
 
 // The authorisation server fetches the JWKS from this service, so the first run waits until it is listening.
-void app.runNow();
+if (config.runOnStart) void app.runNow();
 if (config.refreshMinutes > 0) setInterval(() => void app.runNow(), config.refreshMinutes * 60_000).unref();

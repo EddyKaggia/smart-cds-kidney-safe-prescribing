@@ -39,6 +39,20 @@ describe("SMART Backend Services sign-in", () => {
     expect(ehr.log.assertions[0]!.jti).not.toBe(ehr.log.assertions[1]!.jti);
   });
 
+  it("makes one token request for requests that need a token at the same time", async () => {
+    const { client, ehr } = await setup();
+    const tokens = await Promise.all([client.accessToken(), client.accessToken(), client.accessToken()]);
+    expect(tokens).toEqual(["token-1", "token-1", "token-1"]);
+    expect(ehr.log.tokenRequests).toBe(1);
+  });
+
+  it("tries again after a failed token request", async () => {
+    const { client, ehr } = await setup({ registered: "other-key" });
+    await expect(client.accessToken()).rejects.toThrow(AuthError);
+    await expect(client.accessToken()).rejects.toThrow(AuthError);
+    expect(ehr.log.tokenRequests).toBe(2);
+  });
+
   it("reports the server's reason when the key is not the registered one", async () => {
     const { client } = await setup({ registered: "other-key" });
     await expect(client.accessToken()).rejects.toThrow(new AuthError("Token request refused (HTTP 401): invalid_client: unknown kid"));
