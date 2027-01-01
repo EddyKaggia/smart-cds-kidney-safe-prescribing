@@ -1,6 +1,6 @@
 # Local development stack: a FHIR server with the curated kidney demo patients, a SMART
-# launcher that plays the EHR (sign-in, patient picker, launch), the Kidney Dashboard and the
-# CDS Hooks service.
+# launcher that plays the EHR (sign-in, patient picker, launch, Backend Services), the Kidney
+# Dashboard, the CDS Hooks service and the population service.
 # Ports differ from the HL7 v2 pipeline project's stack, so both can run at once.
 # All data is synthetic. Secrets here are local development defaults only.
 services:
@@ -68,3 +68,27 @@ services:
       - fhir
     ports:
       - "127.0.0.1:${CDS_HOST_PORT:-8091}:8091"
+
+  population:
+    # SMART Backend Services job: the pharmacist's review list. http://localhost:8092/api/review-list
+    build:
+      context: .
+      dockerfile: population/Dockerfile
+    environment:
+      # The launcher has no registration form for Backend Services: the client ID and the JWKS
+      # URL it fetches this service's public key from go in its URL (population/src/launcher.ts).
+      POP_SMART_LAUNCHER_URL: http://launcher
+      POP_JWKS_URL: http://population:8092/.well-known/jwks.json
+      POP_CLIENT_ID: kidney-population
+      # Local development only: a throwaway signing key on every start. A real deployment
+      # mounts a key from `npm run keygen -w population` and sets POP_PRIVATE_KEY_FILE.
+      POP_DEV_GENERATE_KEY: "true"
+      POP_REFRESH_MINUTES: "15"
+      POP_CORS_ORIGINS: http://localhost:${APP_HOST_PORT:-5173}
+    depends_on:
+      launcher:
+        condition: service_started
+      fhir-loader:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${POPULATION_HOST_PORT:-8092}:8092"   # localhost only: the list names patients
